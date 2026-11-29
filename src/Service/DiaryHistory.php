@@ -18,12 +18,12 @@ final class DiaryHistory
      *     ratingTotal: float,
      * }>
      */
-    public function forUser(int $userId): array
+    public function forUser(int $userId, ?int $drinkId = null): array
     {
         $months = [];
         $timezone = new \DateTimeZone('Europe/Paris');
 
-        foreach ($this->drinkLogs->findEntriesForUser($userId) as $entry) {
+        foreach ($this->drinkLogs->findEntriesForUser($userId, drinkId: $drinkId) as $entry) {
             $log = $entry[0];
             $date = $log->getConsumedAt()->setTimezone($timezone);
             $month = $date->format('Y-m');

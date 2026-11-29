@@ -5,6 +5,7 @@
 {% block body %}
     <main class="tasting-history">
         <h1>My Diary</h1>
+        {% if filtered %}<a href="{{ path('app_diary') }}">Show all entries</a>{% endif %}
 
         <div class="tasting-history-content">
             {% for key, month in months %}
@@ -21,7 +22,7 @@
                     </ul>
                 </section>
             {% else %}
-                <p class="tasting-empty">You haven’t logged any drinks yet.</p>
+                <p class="tasting-empty">{{ filtered ? 'You haven’t logged this drink yet.' : 'You haven’t logged any drinks yet.' }}</p>
             {% endfor %}
         </div>
     </main>

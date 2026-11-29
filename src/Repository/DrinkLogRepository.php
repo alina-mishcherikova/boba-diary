@@ -33,17 +33,21 @@ class DrinkLogRepository extends ServiceEntityRepository
     }
 
     /** @return list<array{0: DrinkLog, drinkName: ?string, drinkImage: ?string, storeName: ?string, storeCity: ?string}> */
-    public function findEntriesForUser(int $userId, ?int $limit = null): array
+    public function findEntriesForUser(int $userId, ?int $limit = null, ?int $drinkId = null): array
     {
-        return $this->forUser($userId)
+        $query = $this->forUser($userId)
             ->addSelect('tea.name AS drinkName', 'tea.image_url AS drinkImage', 'store.name AS storeName', 'store.city AS storeCity')
             ->leftJoin('menu.bubbleTea', 'tea')
             ->leftJoin('menu.store_id', 'store')
             ->orderBy('log.consumed_at', 'DESC')
             ->addOrderBy('log.id', 'DESC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+            ->setMaxResults($limit);
+
+        if (null !== $drinkId) {
+            $query->andWhere('tea.id = :drinkId')->setParameter('drinkId', $drinkId);
+        }
+
+        return $query->getQuery()->getResult();
     }
 
     /** @return array<int, float> */
