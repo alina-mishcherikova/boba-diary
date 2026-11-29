@@ -65,6 +65,24 @@ class DrinkLogRepository extends ServiceEntityRepository
         return array_map('floatval', array_column($ratings, 'rating', 'drinkId'));
     }
 
+    public function getDrinkRatingCounts(int $drinkId, int $userId): array
+    {
+        return $this->createQueryBuilder('log')
+            ->innerJoin(StoreBubbleTea::class, 'menu', 'ON', 'menu.id = log.store_bubble_tea_id')
+            ->select(
+                'IDENTITY(menu.store_id) AS storeId',
+                'log.rating AS rating',
+                'COUNT(log.id) AS total',
+                'SUM(CASE WHEN log.user_id = :userId THEN 1 ELSE 0 END) AS personal',
+            )
+            ->where('menu.bubbleTea = :drinkId')
+            ->setParameter('drinkId', $drinkId)
+            ->setParameter('userId', $userId)
+            ->groupBy('menu.store_id', 'log.rating')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
     private function forUser(int $userId): QueryBuilder
     {
         return $this->createQueryBuilder('log')

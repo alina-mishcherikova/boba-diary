@@ -162,6 +162,31 @@ final class ProfileControllerTest extends WebTestCase
         self::assertSelectorCount(4, '.tasting-thumbnail.app-photo-empty > svg[fill="none"]');
         self::assertSelectorNotExists('#month-2026-10');
         self::assertSelectorTextNotContains('main', 'Show older entries');
+
+        $crawler = $this->client->request('GET', '/explore/drinks');
+        $this->client->click($crawler->selectLink('Matcha Pearl Latte')->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.drink-summary h1', 'Matcha Pearl Latte');
+        self::assertSelectorTextContains('.drink-score', '4.1 From 6 tastings');
+        self::assertSelectorTextContains('.drink-personal', '5×');
+        self::assertSelectorTextContains('.drink-store', 'Tea Lab');
+        self::assertSelectorExists('.drink-spread meter[value="4"]');
+        self::assertSelectorTextContains('.profile-nav [aria-current="page"]', 'Explore');
+
+        $this->client->clickLink('Open my entries');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(5, '.tasting-entry');
+        self::assertSelectorExists('a[href="/diary"]');
+        self::assertSelectorTextNotContains('main', 'Another user’s note');
+
+        $this->client->request('GET', '/diary?drink='.$otherTea->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.tasting-empty', 'logged this drink yet');
+
+        $this->client->request('GET', '/explore/drinks/'.$otherTea->getId());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.drink-score', 'No ratings yet');
+        self::assertSelectorTextContains('.drink-stores', 'No stores currently offer this drink.');
     }
 
     public function testSignedInPagesShareNavigation(): void

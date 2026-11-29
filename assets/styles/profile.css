@@ -8,6 +8,7 @@
 .profile-topbar,
 .profile-main,
 .tasting-history,
+.drink-page,
 .profile-footer {
     --profile-gutter: clamp(1rem, 3.89vw, 3.5rem);
     --profile-ink: #17161a;

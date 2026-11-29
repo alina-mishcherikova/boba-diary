@@ -2,13 +2,17 @@
 
 namespace App\Controller;
 
+use App\Entity\BubbleTea;
 use App\Entity\Store;
+use App\Entity\User;
 use App\Repository\BubbleTeaRepository;
 use App\Repository\DrinkLogRepository;
 use App\Repository\StoreRepository;
+use App\Service\DrinkDetails;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -26,6 +30,19 @@ final class ExploreController extends AbstractController
             'storeCount' => $stores->count($active),
             'drinkCount' => $drinks->count($active),
 
+        ]);
+    }
+
+    #[Route('/explore/drinks/{id}', name: 'app_explore_drink', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function drink(BubbleTea $drink, DrinkDetails $details, #[CurrentUser] User $user): Response
+    {
+        if (null !== $drink->getInactivatedAt()) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('explore/drink.html.twig', [
+            'drink' => $drink,
+            'details' => $details->forDrink($drink, $user->getId()),
         ]);
     }
 

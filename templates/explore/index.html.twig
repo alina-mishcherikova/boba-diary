@@ -23,7 +23,7 @@
             {% endfor %}
             {% for drink in drinks %}
                 {% set locations = drink.storeBubbleTeas|filter(item => item.available and item.storeId and not item.storeId.inactivatedAt) %}
-                <article class="explore-card">
+                <a class="explore-card" href="{{ path('app_explore_drink', {id: drink.id}) }}">
                     {% include '_photo.html.twig' with {url: drink.imageUrl, class: 'explore-card-photo'} only %}
                     <div>
                         <h2>{{ drink.name }}</h2>
@@ -39,7 +39,7 @@
                             {% endif %}
                         </div>
                     </div>
-                </article>
+                </a>
             {% endfor %}
             <aside class="explore-card explore-suggest">
                 {% if tab == 'stores' %}

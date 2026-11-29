@@ -11,5 +11,6 @@ import './styles/home.css';
 
 import './styles/profile.css';
 import './styles/diary.css';
+import './styles/drink.css';
 
 import './catalog/upload.js';

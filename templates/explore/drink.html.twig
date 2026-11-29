@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ drink.name }} · boba diary{% endblock %}
+
+{% block body %}
+    <main class="drink-page">
+        <a class="drink-back" href="{{ path('app_explore', {tab: 'drinks'}) }}">← Back to explore</a>
+
+        <section class="drink-hero" aria-labelledby="drink-title">
+            {% include '_photo.html.twig' with {url: drink.imageUrl, class: 'drink-hero-photo'} only %}
+            <div class="drink-summary">
+                <h1 id="drink-title">{{ drink.name }}</h1>
+                {% if drink.description %}<p class="drink-intro">{{ drink.description }}</p>{% endif %}
+
+                <div class="drink-score">
+                    {% if details.rating is not null %}
+                        {% include '_pearl_rating.html.twig' with {rating: details.rating, showValue: false} only %}
+                        <strong aria-hidden="true">{{ details.rating|number_format(1) }}</strong>
+                        <span class="profile-label">From {{ details.tastings }} {{ details.tastings == 1 ? 'tasting' : 'tastings' }}</span>
+                    {% else %}
+                        <span class="profile-label">No ratings yet</span>
+                    {% endif %}
+                </div>
+
+                <dl class="drink-stats">
+                    <div><dt class="profile-label">Tastings</dt><dd>{{ details.tastings }}</dd></div>
+                    <div><dt class="profile-label">Stores</dt><dd>{{ details.storeCount }}</dd></div>
+                    {% if details.fromPrice is not null %}
+                        <div>
+                            <dt class="profile-label">From</dt>
+                            <dd>{{ details.fromCurrency == 'USD' ? '$' : '' }}{{ details.fromPrice|number_format(2) }}{% if details.fromCurrency != 'USD' %} <small>{{ details.fromCurrency }}</small>{% endif %}</dd>
+                        </div>
+                    {% endif %}
+                    <div><dt class="profile-label">In your diary</dt><dd class="drink-personal">{{ details.personal }}×</dd></div>
+                </dl>
+
+                <div class="drink-actions">
+                    {% include '_disabled_button.html.twig' with {label: 'Log this drink', icon: 'tabler:plus', variant: 'primary'} only %}
+                    <a class="btn btn-secondary" href="{{ path('app_diary', {drink: drink.id}) }}">Open my entries</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="drink-content">
+            <section aria-labelledby="drink-stores">
+                <header class="drink-section-heading">
+                    <h2 id="drink-stores">Where to get it</h2>
+                    {% if details.stores %}
+                        <span class="profile-label profile-muted">{{ details.storeCount }} {{ details.storeCount == 1 ? 'store' : 'stores' }} · Sorted by rating</span>
+                    {% endif %}
+                </header>
+                <ul class="drink-stores" role="list">
+                    {% for offer in details.stores %}
+                        <li>
+                            <a class="drink-store" href="{{ path('app_explore_store', {id: offer.store.id}) }}">
+                                {% include '_photo.html.twig' with {url: offer.store.imageUrl, class: 'drink-store-photo'} only %}
+                                <div class="drink-store-info">
+                                    <strong>{{ offer.store.name }}</strong>
+                                    <span class="profile-label">{{ offer.store.city }}</span>
+                                    {% if offer.rating is not null %}
+                                        {% include '_pearl_rating.html.twig' with {rating: offer.rating} only %}
+                                    {% endif %}
+                                </div>
+                                {% if offer.price is not null and offer.currency %}
+                                    <span class="drink-price">{{ offer.currency == 'USD' ? '$' : '' }}{{ offer.price|number_format(2) }}{% if offer.currency != 'USD' %} {{ offer.currency }}{% endif %}</span>
+                                {% endif %}
+                                <span class="drink-chevron" aria-hidden="true">›</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li>No stores currently offer this drink.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="drink-spread" aria-labelledby="drink-spread-title">
+                <h2 id="drink-spread-title" class="profile-label">Rating spread · {{ details.tastings }}</h2>
+                {% set highest = max(details.spread) %}
+                {% for score, count in details.spread %}
+                    <div class="drink-spread-row">
+                        <span>{{ score }}</span>
+                        <meter min="0" max="{{ max(1, highest) }}" value="{{ count }}" aria-label="Tastings rated {{ score }} out of 5">{{ count }}</meter>
+                        <span>{{ count }}</span>
+                    </div>
+                {% endfor %}
+            </section>
+        </div>
+    </main>
+    {% include '_diary_footer.html.twig' %}
+{% endblock %}

@@ -6,5 +6,7 @@
             <img src="{{ asset('images/profile/rating-' ~ fill ~ '.svg') }}" width="10" height="10" alt="">
         {% endfor %}
     </span>
-    <span aria-hidden="true">{{ rating|number_format(1) }}</span>
+    {% if showValue ?? true %}
+        <span aria-hidden="true">{{ rating|number_format(1) }}</span>
+    {% endif %}
 </div>
