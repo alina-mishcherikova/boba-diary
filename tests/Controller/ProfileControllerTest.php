@@ -186,6 +186,7 @@ final class ProfileControllerTest extends WebTestCase
         $this->client->request('GET', '/explore/drinks/'.$otherTea->getId());
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.drink-score', 'No ratings yet');
+        self::assertSelectorTextNotContains('.drink-stats', 'In your diary');
         self::assertSelectorTextContains('.drink-stores', 'No stores currently offer this drink.');
     }
 

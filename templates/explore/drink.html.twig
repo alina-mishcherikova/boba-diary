@@ -31,7 +31,9 @@
                             <dd>{{ details.fromCurrency == 'USD' ? '$' : '' }}{{ details.fromPrice|number_format(2) }}{% if details.fromCurrency != 'USD' %} <small>{{ details.fromCurrency }}</small>{% endif %}</dd>
                         </div>
                     {% endif %}
-                    <div><dt class="profile-label">In your diary</dt><dd class="drink-personal">{{ details.personal }}×</dd></div>
+                    {% if details.personal > 0 %}
+                        <div><dt class="profile-label">In your diary</dt><dd class="drink-personal">{{ details.personal }}×</dd></div>
+                    {% endif %}
                 </dl>
 
                 <div class="drink-actions">
