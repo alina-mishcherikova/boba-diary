@@ -519,7 +519,21 @@ form > * {
     margin: 3rem auto 5rem;
 }
 
-.explore h1 {
+.explore-heading,
+.explore-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.explore-heading {
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.explore-heading h1 {
+    margin: 0;
     font-size: clamp(2rem, 5vw, 3.25rem);
 }
 
@@ -546,7 +560,7 @@ form > * {
 
 .explore-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
     gap: 1rem;
 }
 
@@ -569,8 +583,7 @@ article.explore-card {
     flex-direction: column;
 }
 
-.explore-card > div,
-.explore-suggest {
+.explore-card > div {
     padding: 1rem;
     padding-bottom: 0rem;
     display: flex;
@@ -651,16 +664,6 @@ article.explore-card > div {
     margin-block: 2rem;
     height: clamp(8rem, 16vw, 14rem);
     border-radius: 1rem;
-}
-
-.explore-suggest {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    min-height: 10rem;
-    gap: 0.5rem;
-    border-style: dashed;
-    background: transparent;
 }
 
 .explore-store-heading {

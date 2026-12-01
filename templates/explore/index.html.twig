@@ -4,11 +4,28 @@
 
 {% block body %}
     <main class="explore">
-        <h1>Find the next one</h1>
+        <header class="explore-heading">
+            <h1>Find the next one</h1>
+            <div class="explore-actions">
+                {% if is_granted('ROLE_OWNER') %}
+                    <a class="btn {{ tab == 'stores' ? 'btn-primary' : 'btn-secondary' }} profile-button" href="{{ path('app_store') }}">
+                        {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                        Add a store
+                    </a>
+                {% endif %}
+                <a class="btn {{ tab == 'drinks' or not is_granted('ROLE_OWNER') ? 'btn-primary' : 'btn-secondary' }} profile-button" href="{{ path('app_bubble_tea') }}">
+                    {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                    Add a drink
+                </a>
+            </div>
+        </header>
         <nav class="explore-tabs" aria-label="Explore catalog">
             <a href="{{ path('app_explore') }}"{% if tab == 'stores' %} aria-current="page"{% endif %}>Stores <small>{{ storeCount }}</small></a>
             <a href="{{ path('app_explore', {tab: 'drinks'}) }}"{% if tab == 'drinks' %} aria-current="page"{% endif %}>Drinks <small>{{ drinkCount }}</small></a>
         </nav>
+        {% if stores is empty and drinks is empty %}
+            <p>{{ tab == 'stores' ? 'No stores in the catalog yet.' : 'No drinks in the catalog yet.' }}</p>
+        {% endif %}
         <div class="explore-grid">
             {% for store in stores %}
                 {% set menu = store.storeBubbleTeas|filter(item => item.available and item.bubbleTea and not item.bubbleTea.inactivatedAt) %}
@@ -41,19 +58,6 @@
                     </div>
                 </a>
             {% endfor %}
-            <aside class="explore-card explore-suggest">
-                {% if tab == 'stores' %}
-                    <h2>Can’t find your spot?</h2>
-                    {% if is_granted('ROLE_OWNER') %}
-                        <a class="btn btn-secondary" href="{{ path('app_store') }}">+ Suggest a store</a>
-                    {% else %}
-                        {% include '_disabled_button.html.twig' with {label: 'Suggest a store', icon: 'tabler:plus', variant: 'secondary'} only %}
-                    {% endif %}
-                {% else %}
-                    <h2>Missing a drink?</h2>
-                    <a class="btn btn-secondary" href="{{ path('app_bubble_tea') }}">+ Suggest a drink</a>
-                {% endif %}
-            </aside>
         </div>
     </main>
     {% include '_diary_footer.html.twig' %}

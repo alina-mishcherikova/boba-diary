@@ -39,6 +39,11 @@ final class BubbleTeaControllerTest extends WebTestCase
             self::assertResponseRedirects('/login');
             $client->loginUser($user);
 
+            $client->request('GET', '/explore');
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('.explore-heading a.btn-primary[href="/bubble/tea"]');
+            self::assertSelectorNotExists('.explore-heading a[href="/store"]');
+
             $crawler = $client->request('GET', '/bubble/tea');
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('.bubble-tea-form .rows .form-input input[name="bubble_tea[name]"]');

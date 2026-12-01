@@ -106,11 +106,15 @@ final class StoreControllerTest extends WebTestCase
             $savedPhotoPath = $publicPath.$drink->getImageUrl();
             self::assertFileExists($savedPhotoPath);
 
-            $client->request('GET', '/explore/drinks');
+            $catalog = $client->request('GET', '/explore/drinks');
             self::assertResponseIsSuccessful();
             self::assertSelectorTextContains('[aria-label="Explore catalog"] [aria-current]', 'Drinks');
             self::assertSelectorTextContains('.explore-card', 'Jasmine tea');
             self::assertSelectorTextContains('.explore-card', 'At 0 stores');
+            self::assertSelectorExists('.explore-heading a.btn-primary[href="/bubble/tea"]');
+            self::assertSelectorNotExists('.explore-grid a[href="/store"], .explore-grid a[href="/bubble/tea"]');
+            $client->click($catalog->selectLink('Add a drink')->link());
+            self::assertSelectorTextContains('.bubble-tea-form h1', 'Add a new drink');
 
             $catalog = $client->request('GET', '/explore');
             $client->click($catalog->selectLink('Tea shop')->link());
@@ -118,7 +122,8 @@ final class StoreControllerTest extends WebTestCase
             self::assertSame(0, static::getContainer()->get(EntityManagerInterface::class)
                 ->getRepository(StoreBubbleTea::class)->count());
             $catalog = $client->request('GET', '/explore');
-            $client->click($catalog->selectLink('Suggest a store')->link());
+            self::assertSelectorExists('.explore-heading a.btn-primary[href="/store"]');
+            $client->click($catalog->selectLink('Add a store')->link());
             self::assertSelectorTextContains('.store-form h1', 'Add a new store');
         } finally {
             static::ensureKernelShutdown();
