@@ -82,8 +82,10 @@ body:has(> .tasting-history) {
 
 .tasting-thumbnail {
     box-sizing: border-box;
-    width: 5rem;
-    height: 5rem;
+    width: 7rem;
+    min-height: 5rem;
+    height: auto;
+    align-self: stretch;
     border-radius: 0.75rem;
 }
 
@@ -131,7 +133,7 @@ body:has(> .tasting-history) {
 
     .tasting-thumbnail {
         width: 3.75rem;
-        height: 3.75rem;
+        grid-row: 1 / span 2;
     }
 
     .tasting-score {
