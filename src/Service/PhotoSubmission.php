@@ -27,9 +27,9 @@ final class PhotoSubmission
                 $file = $photo->move($this->publicDirectory.$directory, $name);
 
                 if ($entry instanceof DrinkLog) {
-                    $entry->setPhotoUrl($directory.'/'.$name);
+                    $entry->setPhotoName($name);
                 } else {
-                    $entry->setImageUrl($directory.'/'.$name);
+                    $entry->setImageName($name);
                 }
             }
 

@@ -48,7 +48,7 @@ class BubbleTeaCrudController extends AbstractCrudController
                 new Assert\Length(max: 255),
             ]);
         
-        yield TextField::new('image_url')
+        yield TextField::new('image_name')
             ->setRequired(false)
             ->setFormTypeOption('constraints', [
                 new Assert\NotBlank(),

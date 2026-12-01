@@ -25,7 +25,7 @@ class BubbleTea
     private ?string $description = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $image_url = null;
+    private ?string $image_name = null;
 
 
     #[ORM\Column]
@@ -80,12 +80,24 @@ class BubbleTea
 
     public function getImageUrl(): ?string
     {
-        return $this->image_url;
+        return null === $this->image_name ? null : '/uploads/catalog/'.$this->image_name;
     }
 
     public function setImageUrl(?string $image_url): static
     {
-        $this->image_url = $image_url;
+        $this->image_name = null === $image_url ? null : basename($image_url);
+
+        return $this;
+    }
+
+    public function getImageName(): ?string
+    {
+        return $this->image_name;
+    }
+
+    public function setImageName(?string $image_name): static
+    {
+        $this->image_name = null === $image_name ? null : basename($image_name);
 
         return $this;
     }

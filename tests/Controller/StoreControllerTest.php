@@ -102,8 +102,8 @@ final class StoreControllerTest extends WebTestCase
             $drink = static::getContainer()->get(EntityManagerInterface::class)
                 ->getRepository(BubbleTea::class)->findOneBy(['name' => 'Jasmine tea']);
             self::assertNotNull($drink);
-            self::assertStringStartsWith('/uploads/catalog/', $drink->getImageUrl() ?? '');
-            $savedPhotoPath = $publicPath.$drink->getImageUrl();
+            self::assertMatchesRegularExpression('/^[a-f0-9]{32}\\.png$/', $drink->getImageName() ?? '');
+            $savedPhotoPath = $publicPath.'/uploads/catalog/'.$drink->getImageName();
             self::assertFileExists($savedPhotoPath);
 
             $catalog = $client->request('GET', '/explore/drinks');

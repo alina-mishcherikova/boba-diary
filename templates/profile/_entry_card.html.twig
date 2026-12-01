@@ -1,5 +1,5 @@
 {% set log = entry[0] %}
-{% set image = log.photoUrl ?: entry.drinkImage %}
+{% set image = log.photoUrl ?: (entry.drinkImage ? asset('uploads/catalog/' ~ entry.drinkImage) : null) %}
 {% set iceLabels = {None: 'No ice', Less: 'Less ice', Normal: 'Regular ice'} %}
 {% set temperatureLabels = {Cold: 'Cold', Lukewarm: 'Lukewarm', Hot: 'Hot'} %}
 <article class="profile-entry">

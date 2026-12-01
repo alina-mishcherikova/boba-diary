@@ -36,7 +36,7 @@ class DrinkLogRepository extends ServiceEntityRepository
     public function findEntriesForUser(int $userId, ?int $limit = null, ?int $drinkId = null): array
     {
         $query = $this->forUser($userId)
-            ->addSelect('tea.name AS drinkName', 'tea.image_url AS drinkImage', 'store.name AS storeName', 'store.city AS storeCity')
+            ->addSelect('tea.name AS drinkName', 'tea.image_name AS drinkImage', 'store.name AS storeName', 'store.city AS storeCity')
             ->leftJoin('menu.bubbleTea', 'tea')
             ->leftJoin('menu.store_id', 'store')
             ->orderBy('log.consumed_at', 'DESC')

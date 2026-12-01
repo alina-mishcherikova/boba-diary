@@ -36,7 +36,7 @@ class DrinkLog
     private ?string $note = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $photo_url = null;
+    private ?string $photo_name = null;
 
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
@@ -133,12 +133,24 @@ class DrinkLog
 
     public function getPhotoUrl(): ?string
     {
-        return $this->photo_url;
+        return null === $this->photo_name ? null : '/uploads/diary/'.$this->photo_name;
     }
 
     public function setPhotoUrl(?string $photo_url): static
     {
-        $this->photo_url = $photo_url;
+        $this->photo_name = null === $photo_url ? null : basename($photo_url);
+
+        return $this;
+    }
+
+    public function getPhotoName(): ?string
+    {
+        return $this->photo_name;
+    }
+
+    public function setPhotoName(?string $photo_name): static
+    {
+        $this->photo_name = null === $photo_name ? null : basename($photo_name);
 
         return $this;
     }
