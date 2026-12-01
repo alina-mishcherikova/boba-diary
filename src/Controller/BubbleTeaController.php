@@ -29,8 +29,9 @@ final class BubbleTeaController extends AbstractController
             $bubbleTea->setCreatedBy($user);
 
             $submission->save($bubbleTea, $form->get('photo')->getData());
+            $this->addFlash('success', 'Drink added to the catalog.');
 
-            return $this->redirectToRoute('app_profile');
+            return $this->redirectToRoute('app_explore', ['tab' => 'drinks']);
         }
 
         return $this->render('bubble_tea/index.html.twig', ['form' => $form]);
