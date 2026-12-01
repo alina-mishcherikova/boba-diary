@@ -7,12 +7,10 @@
         <header class="explore-heading">
             <h1>Find the next one</h1>
             <div class="explore-actions">
-                {% if is_granted('ROLE_OWNER') %}
-                    <a class="btn {{ tab == 'stores' ? 'btn-primary' : 'btn-secondary' }} profile-button" href="{{ path('app_store') }}">
-                        {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
-                        Add a store
-                    </a>
-                {% endif %}
+                <a class="btn {{ tab == 'stores' ? 'btn-primary' : 'btn-secondary' }} profile-button" href="{{ path('app_store') }}">
+                    {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                    Add a store
+                </a>
                 <a class="btn {{ tab == 'drinks' or not is_granted('ROLE_OWNER') ? 'btn-primary' : 'btn-secondary' }} profile-button" href="{{ path('app_bubble_tea') }}">
                     {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
                     Add a drink

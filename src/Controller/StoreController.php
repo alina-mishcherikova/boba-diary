@@ -16,7 +16,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class StoreController extends AbstractController
 {
     #[Route('/store', name: 'app_store', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_OWNER')]
+    #[IsGranted('ROLE_USER')]
     public function newStore(Request $request, PhotoSubmission $submission, #[CurrentUser] User $user): Response
     {
         $store = new Store();
@@ -29,8 +29,9 @@ final class StoreController extends AbstractController
             $store->setCreatedBy($user);
 
             $submission->save($store, $form->get('photo')->getData());
+            $this->addFlash('success', 'Store added to the catalog.');
 
-            return $this->redirectToRoute('app_my_locations');
+            return $this->redirectToRoute('app_explore');
         }
 
         return $this->render('location/form.html.twig', [
