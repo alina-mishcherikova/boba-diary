@@ -16,6 +16,20 @@ class BubbleTeaRepository extends ServiceEntityRepository
         parent::__construct($registry, BubbleTea::class);
     }
 
+    /** @return list<array{id: int, label: string}> */
+    public function searchForExplore(string $query): array
+    {
+        return $this->createQueryBuilder('drink')
+            ->select('drink.id AS id', 'drink.name AS label')
+            ->where('drink.inactivated_at IS NULL')
+            ->andWhere('LOWER(drink.name) LIKE :query')
+            ->setParameter('query', '%'.mb_strtolower(trim($query)).'%')
+            ->orderBy('drink.name', 'ASC')
+            ->setMaxResults(10)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
 //    /**
 //     * @return BubbleTea[] Returns an array of BubbleTea objects
 //     */

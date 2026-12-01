@@ -17,7 +17,11 @@
     </nav>
 
     <div class="profile-topbar-actions">
-        {% include '_disabled_button.html.twig' with { label: 'Search', icon: 'tabler:search', variant: 'secondary' } only %}
+        <div class="profile-search" data-search-url="{{ path('app_explore_suggestions') }}">
+            {{ ux_icon('tabler:search', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+            <input type="text" placeholder="Search stores and drinks…" aria-label="Search stores and bubble tea" autocomplete="off" data-search-input>
+            <div class="profile-search-results" data-search-results hidden></div>
+        </div>
         <a class="btn btn-primary profile-button" href="{{ path('app_diary_log') }}"{% if current_route == 'app_diary_log' %} aria-current="page"{% endif %}>
             {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
             Log a drink
