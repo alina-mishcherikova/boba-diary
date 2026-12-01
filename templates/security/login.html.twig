@@ -1,36 +1,38 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Sign in!{% endblock %}
+{% block title %}Sign in · boba diary{% endblock %}
 
 {% block body %}
-<form method="post" class="login-form form">
-    {% if error %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
+    <main class="registration-page">
+        <section class="registration-card" aria-labelledby="login-title">
+            <h1 id="login-title">Welcome back</h1>
+            <p class="registration-intro">Sign in to pick up where you left off.</p>
 
-    {% if app.user %}
-        <div class="mb-3">
-            You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
-        </div>
-    {% endif %}
-    <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-    <div class="form-input">
-        <label for="inputEmail">Email</label>
-        <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-    </div>
-    <div class="form-input">
-        <label for="inputPassword">Password</label>
-        <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-    </div>
-    <div class="checkbox mb-3">
-        <label>
-            <input type="checkbox" name="_remember_me"> Remember me
-        </label>
-    </div>
+            {% if error %}
+                <div class="alert alert-danger" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
 
-    <button class="btn btn-lg btn-primary btn-full" type="submit">
-        Sign in
-    </button>
-</form>
+            {% if app.user %}
+                <p class="login-current-user">You are signed in as {{ app.user.userIdentifier }}. <a href="{{ logout_path() }}">Sign out</a></p>
+            {% endif %}
+
+            <form method="post" class="registration-form login-form">
+                <div class="form-input">
+                    <label for="inputEmail">Email</label>
+                    <input type="email" value="{{ last_username }}" name="email" id="inputEmail" autocomplete="email" required autofocus>
+                </div>
+                <div class="form-input">
+                    <label for="inputPassword">Password</label>
+                    <input type="password" name="password" id="inputPassword" autocomplete="current-password" required>
+                </div>
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                <label class="login-remember">
+                    <input type="checkbox" name="_remember_me">
+                    <span>Remember me</span>
+                </label>
+                <button class="btn btn-primary btn-full" type="submit">Sign in</button>
+                <p class="registration-login">New to boba diary? <a href="{{ path('app_register') }}">Create your diary</a></p>
+            </form>
+        </section>
+    </main>
 {% endblock %}

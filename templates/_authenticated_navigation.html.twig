@@ -26,6 +26,7 @@
             {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
             Log a drink
         </a>
+        <a class="profile-signout" href="{{ logout_path() }}">Sign out</a>
         {% if current_route == 'app_explore_drink' %}
             <a class="drink-nav-profile" href="{{ path('app_profile') }}" aria-label="Open profile">
                 {{ ux_icon('tabler:user', {width: 16, height: 16, 'aria-hidden': 'true'}) }}

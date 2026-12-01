@@ -162,6 +162,17 @@
     opacity: 0.72;
 }
 
+.profile-signout {
+    color: var(--profile-secondary);
+    font-size: 0.8125rem;
+    text-decoration: none;
+}
+
+.profile-signout:hover {
+    color: var(--profile-ink);
+    text-decoration: underline;
+}
+
 .profile-button-dark {
     color: #fff;
     background: var(--profile-ink);
