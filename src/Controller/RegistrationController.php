@@ -16,8 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class RegistrationController extends AbstractController
 {
 
-    #[Route('/register', name: 'app_register')]
-    #[Route('/', name: 'app_home_register', methods: ['POST'])]
+    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, Security $security): Response
     {
         $user = new User();
@@ -43,13 +42,7 @@ class RegistrationController extends AbstractController
                 ?? $this->redirectToRoute('app_profile');
         }
 
-        $template = 'app_home_register' === $request->attributes->get('_route')
-            ? 'home/index.html.twig'
-            : 'registration/register.html.twig';
-
-        return $this->render($template, [
-            'registrationForm' => $form,
-        ]);
+        return $this->render('registration/register.html.twig', ['registrationForm' => $form]);
     }
 
 }

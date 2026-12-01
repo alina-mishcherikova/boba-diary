@@ -247,8 +247,7 @@
 }
 
 .home-step,
-.home-feature,
-.home-signup-form {
+.home-feature {
     border: 1px solid var(--home-border);
     background: #fff;
 }
@@ -298,8 +297,7 @@
 }
 
 .home-step > p,
-.home-feature p,
-.home-signup-form {
+.home-feature p {
     color: var(--home-secondary);
 }
 
@@ -350,7 +348,6 @@
 }
 
 .home-feature p,
-.home-signup-form > p,
 .home-footer-topics {
     font-size: 0.8125rem;
     line-height: 1.1875rem;
@@ -358,7 +355,7 @@
 
 .home-signup {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: clamp(1.5rem, 4.44vw, 4rem);
     padding: clamp(1.5rem, 4.44vw, 4rem);
@@ -381,81 +378,6 @@
 
 .home-signup-copy .home-intro {
     max-width: 32.5rem;
-}
-
-.home-signup-form {
-    width: 100%;
-    gap: 0.625rem;
-    padding: clamp(1.25rem, 2.22vw, 2rem);
-    border-radius: 1.25rem;
-    box-shadow: 0 0.5rem 1.5rem -0.25rem rgba(23, 22, 26, 0.06);
-}
-
-.home-form-names {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-}
-
-.home-signup-form label {
-    display: block;
-    margin-bottom: 0.375rem;
-    color: var(--home-ink);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.1875rem;
-}
-
-.home-signup-form input:not([type="checkbox"], [type="hidden"]) {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--home-border);
-    border-radius: 0.75rem;
-    background: #fff;
-    color: var(--home-ink);
-    font:
-        400 0.9375rem/1.4375rem "DM Sans",
-        sans-serif;
-}
-
-.home-signup-form input::placeholder {
-    color: var(--home-muted);
-    opacity: 1;
-}
-
-.home-form-terms {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 0.25rem 0.5rem;
-}
-
-.home-form-terms label {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-}
-
-.home-form-terms input {
-    grid-column: 1;
-    grid-row: 1;
-    margin: 0;
-    accent-color: var(--home-plum);
-}
-
-.home-form-terms ul {
-    grid-column: 1 / -1;
-}
-
-.home-signup-form ul {
-    padding-left: 1.25rem;
-    color: #a83f14;
-    font-size: 0.8125rem;
-}
-
-.home-signup-form .home-text-link {
-    font-size: inherit;
-    line-height: inherit;
 }
 
 .home-footer {
@@ -486,9 +408,6 @@
         min-height: 24rem;
     }
 
-    .home-signup {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
-    }
 }
 
 @media (max-width: 52rem) {
@@ -517,11 +436,6 @@
         margin-inline: auto;
     }
 
-    .home-signup-form {
-        max-width: 27.5rem;
-        justify-self: start;
-        margin-inline: 0;
-    }
 }
 
 @media (max-width: 38rem) {
@@ -536,8 +450,7 @@
 }
 
 @media (max-width: 23rem) {
-    .home-features,
-    .home-form-names {
+    .home-features {
         grid-template-columns: minmax(0, 1fr);
     }
 }

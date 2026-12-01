@@ -14,7 +14,7 @@
                 </nav>
                 <div class="home-header-actions">
                     <a class="home-text-link" href="{{ path('app_login') }}">Log in</a>
-                    <a class="btn btn-primary" href="#signup">Start your diary</a>
+                    <a class="btn btn-primary" href="{{ path('app_register') }}">Start your diary</a>
                 </div>
             </div>
         </header>
@@ -42,7 +42,7 @@
                     {% if app.user %}
                         <a class="btn btn-primary" href="{{ path('app_profile') }}">Open your diary</a>
                     {% else %}
-                        <a class="btn btn-primary" href="#signup">Create your free account</a>
+                        <a class="btn btn-primary" href="{{ path('app_register') }}">Create your free account</a>
                     {% endif %}
                 </div>
             </div>
@@ -106,11 +106,9 @@
                     <a class="btn btn-primary" href="{{ path('app_profile') }}">Open your diary</a>
                 {% else %}
                     <p class="home-intro">Four fields and you’re in. Your first entry can be the cup that’s already on your desk.</p>
+                    <a class="btn btn-primary" href="{{ path('app_register') }}">Create your account</a>
                 {% endif %}
             </div>
-            {% if not app.user %}
-                {{ include('home/_signup.html.twig', {form: registrationForm}, with_context = false) }}
-            {% endif %}
         </section>
     </main>
 

@@ -72,7 +72,6 @@ body {
 
 /* Formulaires : centrage horizontal du contenu */
 form,
-.regestration-form,
 .login-form,
 .form {
     display: flex;
@@ -86,17 +85,10 @@ form > * {
     max-width: 100%;
 }
 
-.regestration-form,
 .login-form {
     width: 25rem;
     justify-content: center;
     gap: 1.25rem;
-}
-
-/* Inscription : formulaire et champs sur toute la largeur */
-.regestration-form form,
-.regestration-form .rows {
-    width: 100%;
 }
 
 .form {
@@ -108,6 +100,95 @@ form > * {
 .login-form {
     align-items: stretch;
     text-align: left;
+}
+
+.registration-page {
+    box-sizing: border-box;
+    display: grid;
+    min-height: calc(100dvh - 5rem);
+    place-items: center;
+    padding: clamp(2rem, 6vw, 5rem) 1.25rem;
+    color: #17161a;
+}
+
+.registration-card {
+    box-sizing: border-box;
+    width: min(100%, 32rem);
+    margin-inline: auto;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid #eae7df;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: 0 1.25rem 3rem rgb(23 22 26 / 7%);
+}
+
+.registration-card h1 {
+    margin: 0;
+    font: 500 clamp(2rem, 5vw, 2.75rem)/1.05 "Bricolage Grotesque", sans-serif;
+    letter-spacing: -0.03em;
+}
+
+.registration-intro {
+    margin: 0.75rem 0 1.75rem;
+    color: #6b6875;
+}
+
+.registration-form {
+    width: min(100%, 26rem);
+    gap: 1rem;
+}
+
+.registration-form .form-input {
+    width: 100%;
+}
+
+.registration-form .form-input input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    background: #fbfaf7;
+}
+
+.registration-form .alert {
+    margin: 0;
+}
+
+.registration-terms {
+    color: #6b6875;
+    font-size: 0.875rem;
+}
+
+.registration-terms label {
+    margin-inline-start: 0.35rem;
+}
+
+.login-remember {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6b6875;
+    font-size: 0.875rem;
+}
+
+.login-remember input {
+    accent-color: #7a3e96;
+}
+
+.login-current-user {
+    margin: 0 0 1rem;
+    color: #6b6875;
+}
+
+.registration-login {
+    margin: 0;
+    color: #6b6875;
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.registration-login a {
+    color: #7a3e96;
+    font-weight: 500;
 }
 
 .bubble-tea-form,
