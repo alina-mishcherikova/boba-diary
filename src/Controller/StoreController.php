@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\Store;
 use App\Entity\User;
 use App\Form\StoreType;
-use App\Service\CatalogSubmission;
+use App\Service\PhotoSubmission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +17,7 @@ final class StoreController extends AbstractController
 {
     #[Route('/store', name: 'app_store', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_OWNER')]
-    public function newStore(Request $request, CatalogSubmission $submission, #[CurrentUser] User $user): Response
+    public function newStore(Request $request, PhotoSubmission $submission, #[CurrentUser] User $user): Response
     {
         $store = new Store();
 

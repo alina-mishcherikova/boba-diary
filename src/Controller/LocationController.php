@@ -10,7 +10,7 @@ use App\Form\StoreType;
 use App\Repository\StoreBubbleTeaRepository;
 use App\Repository\StoreRepository;
 use App\Security\Voter\StoreVoter;
-use App\Service\CatalogSubmission;
+use App\Service\PhotoSubmission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -33,7 +33,7 @@ final class LocationController extends AbstractController
 
     #[Route('/my-locations/{id}/edit', name: 'app_location_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(StoreVoter::MANAGE, subject: 'store')]
-    public function edit(Store $store, Request $request, CatalogSubmission $submission): Response
+    public function edit(Store $store, Request $request, PhotoSubmission $submission): Response
     {
         $form = $this->createForm(StoreType::class, $store);
         $form->handleRequest($request);

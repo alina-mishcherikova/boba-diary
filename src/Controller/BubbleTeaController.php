@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\BubbleTea;
 use App\Entity\User;
 use App\Form\BubbleTeaType;
-use App\Service\CatalogSubmission;
+use App\Service\PhotoSubmission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +17,7 @@ final class BubbleTeaController extends AbstractController
 {
     #[Route('/bubble/tea', name: 'app_bubble_tea', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function newBubbleTea(Request $request, CatalogSubmission $submission, #[CurrentUser] User $user): Response
+    public function newBubbleTea(Request $request, PhotoSubmission $submission, #[CurrentUser] User $user): Response
     {
         $bubbleTea = new BubbleTea();
 
