@@ -14,9 +14,11 @@
 {% block panels %}
     <section class="catalog-form-panel drink-log-choice">
         <h2>{{ form_label(form.store) }}</h2>
-        <div class="drink-log-select">
+        <div class="drink-log-select" data-suggestion-url="{{ path('app_diary_log_suggestions') }}">
             {{ ux_icon('tabler:search', {width: 18, height: 18, 'aria-hidden': 'true'}) }}
-            {{ form_widget(form.store) }}
+            <input id="drink_log_store_search" class="drink-log-search" type="text" placeholder="Search stores…" autocomplete="off" aria-label="Search stores">
+            {{ form_widget(form.store, {attr: {class: 'drink-log-value'}}) }}
+            <div class="drink-log-results" data-store-results hidden></div>
         </div>
         {{ form_errors(form.store) }}
         {% if is_granted('ROLE_OWNER') %}
@@ -28,7 +30,9 @@
         <h2>{{ form_label(form.menuItem, 'Bubble tea') }}</h2>
         <div class="drink-log-select">
             {{ ux_icon('tabler:search', {width: 18, height: 18, 'aria-hidden': 'true'}) }}
-            {{ form_widget(form.menuItem) }}
+            <input id="drink_log_drink_search" class="drink-log-search" type="text" placeholder="Choose a store first" autocomplete="off" aria-label="Search drinks" disabled>
+            {{ form_widget(form.menuItem, {attr: {class: 'drink-log-value'}}) }}
+            <div class="drink-log-results" data-drink-results hidden></div>
         </div>
         {{ form_errors(form.menuItem) }}
         <div class="drink-log-choice-links">

@@ -34,4 +34,24 @@ class StoreBubbleTeaRepository extends ServiceEntityRepository
 
         return $query->getQuery()->getResult();
     }
+
+    /** @return list<array{id: int, label: string}> */
+    public function searchAvailableForDiary(string $query, int $storeId): array
+    {
+        return $this->createQueryBuilder('item')
+            ->select('item.id AS id', 'tea.name AS label')
+            ->join('item.store_id', 'store')
+            ->join('item.bubbleTea', 'tea')
+            ->where('item.is_available = true')
+            ->andWhere('store.id = :storeId')
+            ->andWhere('store.inactivated_at IS NULL')
+            ->andWhere('tea.inactivated_at IS NULL')
+            ->andWhere('LOWER(tea.name) LIKE :query')
+            ->setParameter('storeId', $storeId)
+            ->setParameter('query', '%'.mb_strtolower(trim($query)).'%')
+            ->orderBy('tea.name', 'ASC')
+            ->setMaxResults(10)
+            ->getQuery()
+            ->getArrayResult();
+    }
 }

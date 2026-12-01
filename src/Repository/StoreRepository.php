@@ -16,6 +16,26 @@ class StoreRepository extends ServiceEntityRepository
         parent::__construct($registry, Store::class);
     }
 
+    /** @return list<array{id: int, label: string}> */
+    public function searchForDiary(string $query): array
+    {
+        $builder = $this->createQueryBuilder('store')
+            ->select('store.id AS id', 'store.name AS name', 'store.city AS city')
+            ->where('store.inactivated_at IS NULL')
+            ->orderBy('store.name', 'ASC')
+            ->setMaxResults(10);
+
+        if ('' !== trim($query)) {
+            $builder->andWhere('LOWER(store.name) LIKE :query OR LOWER(store.city) LIKE :query')
+                ->setParameter('query', '%'.mb_strtolower(trim($query)).'%');
+        }
+
+        return array_map(static fn (array $store): array => [
+            'id' => $store['id'],
+            'label' => $store['name'].' · '.$store['city'],
+        ], $builder->getQuery()->getArrayResult());
+    }
+
 //    /**
 //     * @return Store[] Returns an array of Store objects
 //     */
