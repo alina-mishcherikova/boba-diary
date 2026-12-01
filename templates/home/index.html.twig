@@ -1,6 +1,4 @@
 {% extends 'base.html.twig' %}
-{% import 'home/_preview.html.twig' as preview %}
-
 {% block title %}Boba Diary · Your bubble tea journal{% endblock %}
 
 {% block header %}
@@ -12,7 +10,6 @@
                 {{ include('home/_brand.html.twig') }}
                 <nav class="home-nav" aria-label="Main navigation">
                     <a href="#how-it-works">How it works</a>
-                    <a href="#inside-the-app">Inside the app</a>
                     <a href="#questions">Questions</a>
                 </nav>
                 <div class="home-header-actions">
@@ -36,17 +33,9 @@
         'Monthly': 'Your history groups itself into months, like a real diary.',
         'Phone-first': 'Built to be used standing in the shop, one-handed.'
     } %}
-    {% set drinks = [
-        {image: 'taro-milk-tea.png', name: 'Taro Milk Tea', shop: 'Bubble House · Brooklyn', rating: 4.5, date: '16 Sep', note: 'Nutty, not too sweet — the pearls were perfectly chewy.'},
-        {image: 'brown-sugar-boba.png', name: 'Brown Sugar Boba', shop: 'Momo Tea · Berlin', rating: 5, date: '11 Sep', note: 'Tiger stripes all the way down. Warm pearls, cold milk — perfect.'},
-        {image: 'matcha-pearl-latte.png', name: 'Matcha Pearl Latte', shop: 'Tea Lab · Lisbon', rating: 4, date: '08 Sep', note: 'Grassy and clean. Could take a little more matcha next time.'},
-        {image: 'strawberry-oolong.png', name: 'Strawberry Oolong', shop: 'Cha Cha Cha · Paris', rating: 4.5, date: '28 Aug', note: 'Bright and juicy. The oolong comes through at the end.'}
-    ] %}
-
     <main class="home-main home-shell">
         <section class="home-hero" aria-labelledby="home-title">
             <div class="home-hero-copy">
-                <p class="home-label home-badge">A private diary, not a feed</p>
                 <h1 id="home-title">Every bubble tea you’ve ever loved, <span>in one place.</span></h1>
                 <p class="home-intro">Log the drink, the shop, the sugar level and the pearls in about fifteen seconds. Rate it. Add a photo if you took one. Then browse your own history whenever you can’t remember which taro was the good one.</p>
                 <div class="home-hero-actions">
@@ -55,22 +44,10 @@
                     {% else %}
                         <a class="btn btn-primary" href="#signup">Create your free account</a>
                     {% endif %}
-                    <a class="btn btn-secondary" href="#inside-the-app">See a sample diary</a>
                 </div>
-                <p class="home-label home-muted">Free forever · no ads · your notes stay yours</p>
             </div>
             <div class="home-hero-visual">
                 <img class="home-hero-photo" src="{{ asset('images/home/bubble-teas.png') }}" width="560" height="500" alt="Five colorful cups of bubble tea beside a notebook" fetchpriority="high">
-                <div class="home-floating-entry">
-                    <p class="home-label">Entry 48 · 16 Sep</p>
-                    <p class="home-drink-title">Taro Milk Tea</p>
-                    {{ preview.rating(4.5) }}
-                    {{ preview.chips() }}
-                </div>
-                <div class="home-tally">
-                    <p class="home-label">Your tally</p>
-                    <p class="home-tally-count"><strong>47</strong> drinks · 12 stores</p>
-                </div>
             </div>
         </section>
 
@@ -121,30 +98,6 @@
             </div>
         </section>
 
-        <section id="inside-the-app" aria-labelledby="home-preview-title">
-            <div class="home-section-heading">
-                <h2 id="home-preview-title">Your diary, not a feed.</h2>
-                <p class="home-label home-label-large home-muted">Inside the app</p>
-            </div>
-            <div class="home-drinks">
-                {% for drink in drinks %}
-                    <article class="home-drink">
-                        <img class="home-drink-photo" src="{{ asset('images/home/' ~ drink.image) }}" width="320" height="200" alt="" loading="lazy">
-                        <div class="home-drink-body">
-                            <h3 class="home-drink-title">{{ drink.name }}</h3>
-                            <p class="home-label">{{ drink.shop }}</p>
-                            <div class="home-drink-details">
-                                {{ preview.rating(drink.rating) }}
-                                <span class="home-rating-text home-muted">{{ drink.date }}</span>
-                            </div>
-                            <p>“{{ drink.note }}”</p>
-                            {{ preview.chips() }}
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        </section>
-
         <section class="home-signup" id="signup" aria-labelledby="home-signup-title">
             <div class="home-signup-copy">
                 <h2 id="home-signup-title">Start with today’s drink.</h2>
@@ -154,7 +107,6 @@
                 {% else %}
                     <p class="home-intro">Four fields and you’re in. Your first entry can be the cup that’s already on your desk.</p>
                 {% endif %}
-                <p class="home-label">Taro · Jasmine · Thai · Passionfruit</p>
             </div>
             {% if not app.user %}
                 {{ include('home/_signup.html.twig', {form: registrationForm}, with_context = false) }}
