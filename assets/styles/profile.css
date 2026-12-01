@@ -31,7 +31,6 @@
     box-sizing: border-box;
 }
 
-.profile-topbar,
 .profile-footer {
     display: flex;
     align-items: center;
@@ -39,6 +38,9 @@
 }
 
 .profile-topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
     gap: 1.5rem 3rem;
     border-bottom: 1px solid var(--profile-border);
 }
@@ -82,8 +84,16 @@
 }
 
 .profile-topbar-actions {
+    min-width: 0;
     margin-inline-start: auto;
     gap: 1rem;
+}
+
+.profile-guest-signin {
+    color: var(--profile-brand);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
 }
 
 .profile-search {
@@ -503,8 +513,18 @@
 
 @media (max-width: 68rem) {
     .profile-topbar {
-        flex-wrap: wrap;
+        grid-template-columns: minmax(0, 1fr) auto;
         gap: 1rem 2rem;
+    }
+
+    .profile-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .profile-topbar-actions {
+        grid-column: 2;
+        grid-row: 1;
     }
 
     .profile-summary {
@@ -526,14 +546,44 @@
 }
 
 @media (max-width: 43rem) {
+    .profile-topbar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.875rem;
+        padding-block: 1rem;
+    }
+
+    .profile-brand,
+    .profile-nav,
     .profile-topbar-actions {
-        margin-inline-start: 0;
+        grid-column: 1;
+    }
+
+    .profile-brand {
+        grid-row: 1;
     }
 
     .profile-nav {
-        order: 1;
-        flex-basis: 100%;
+        grid-row: 2;
+        flex-basis: auto;
         gap: 0.5rem 1rem;
+    }
+
+    .profile-topbar-actions {
+        grid-row: 3;
+        margin-inline-start: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 0.75rem;
+    }
+
+    .profile-search,
+    .profile-search input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .profile-button {
+        white-space: nowrap;
     }
 
     .profile-main {
@@ -568,6 +618,33 @@
 }
 
 @media (max-width: 31rem) {
+    .profile-nav {
+        gap: 0.375rem 0.875rem;
+        font-size: 0.875rem;
+    }
+
+    .profile-topbar-actions {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .profile-search {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .profile-topbar-actions > .profile-button {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: start;
+    }
+
+    .profile-topbar-actions > .profile-signout,
+    .profile-topbar-actions > .profile-guest-signin {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+    }
+
     .profile-entry-grid {
         grid-template-columns: 1fr;
     }

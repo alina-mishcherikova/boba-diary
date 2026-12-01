@@ -1,0 +1,43 @@
+{% set current_route = app.current_route %}
+
+<header class="profile-topbar">
+    <a class="profile-brand" href="{{ path('app_home') }}">
+        <img src="{{ asset('images/profile/pearls.svg') }}" width="24" height="6" alt="">
+        <span>boba diary</span>
+    </a>
+
+    <nav class="profile-nav" aria-label="Main navigation">
+        {% if app.user %}
+            <a href="{{ path('app_home') }}"{% if current_route == 'app_home' %} aria-current="page"{% endif %}>Home</a>
+            <a href="{{ path('app_explore') }}"{% if current_route in ['app_explore', 'app_explore_store', 'app_explore_drink'] %} aria-current="page"{% endif %}>Explore</a>
+            <a href="{{ path('app_diary') }}"{% if current_route == 'app_diary' %} aria-current="page"{% endif %}>My Diary</a>
+            <a href="{{ path('app_profile') }}"{% if current_route == 'app_profile' %} aria-current="page"{% endif %}>Profile</a>
+            {% if is_granted('ROLE_OWNER') %}
+                <a href="{{ path('app_my_locations') }}"{% if current_route == 'app_my_locations' %} aria-current="page"{% elseif current_route in ['app_store', 'app_location_edit', 'app_location_menu'] %} aria-current="location"{% endif %}>My locations</a>
+            {% endif %}
+        {% elseif current_route == 'app_home' %}
+            <a href="#how-it-works">How it works</a>
+            <a href="#questions">Questions</a>
+        {% else %}
+            <a href="{{ path('app_home') }}">Home</a>
+        {% endif %}
+    </nav>
+
+    <div class="profile-topbar-actions">
+        {% if app.user %}
+            <div class="profile-search" data-search-url="{{ path('app_explore_suggestions') }}">
+                {{ ux_icon('tabler:search', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                <input type="text" placeholder="Search stores and drinks…" aria-label="Search stores and bubble tea" autocomplete="off" data-search-input>
+                <div class="profile-search-results" data-search-results hidden></div>
+            </div>
+            <a class="btn btn-primary profile-button" href="{{ path('app_diary_log') }}"{% if current_route == 'app_diary_log' %} aria-current="page"{% endif %}>
+                {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                Log a drink
+            </a>
+            <a class="profile-signout" href="{{ logout_path() }}">Sign out</a>
+        {% else %}
+            <a class="profile-guest-signin" href="{{ path('app_login') }}">Sign in</a>
+            <a class="btn btn-primary profile-button" href="{{ path('app_register') }}">Create your diary</a>
+        {% endif %}
+    </div>
+</header>

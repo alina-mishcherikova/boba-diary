@@ -1,26 +1,6 @@
 {% extends 'base.html.twig' %}
 {% block title %}Boba Diary · Your bubble tea journal{% endblock %}
 
-{% block header %}
-    {% if app.user %}
-        {{ parent() }}
-    {% else %}
-        <header class="home-header">
-            <div class="home-shell home-header-inner">
-                {{ include('home/_brand.html.twig') }}
-                <nav class="home-nav" aria-label="Main navigation">
-                    <a href="#how-it-works">How it works</a>
-                    <a href="#questions">Questions</a>
-                </nav>
-                <div class="home-header-actions">
-                    <a class="home-text-link" href="{{ path('app_login') }}">Log in</a>
-                    <a class="btn btn-primary" href="{{ path('app_register') }}">Start your diary</a>
-                </div>
-            </div>
-        </header>
-    {% endif %}
-{% endblock %}
-
 {% block body %}
     {% set steps = [
         {tone: 'lilac', title: 'Pick the shop and the drink', text: 'Your regulars sit at the top. Somewhere new? Add it in one line and keep going.'},
