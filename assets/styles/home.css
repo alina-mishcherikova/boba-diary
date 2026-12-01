@@ -209,7 +209,8 @@
     width: 93.333%;
     height: auto;
     margin-left: auto;
-    aspect-ratio: 560 / 500;
+    aspect-ratio: 600 / 560;
+    object-position: bottom;
     border-radius: 1.75rem;
     object-fit: cover;
 }
@@ -412,7 +413,9 @@
     border-radius: 0.75rem;
     background: #fff;
     color: var(--home-ink);
-    font: 400 0.9375rem/1.4375rem "DM Sans", sans-serif;
+    font:
+        400 0.9375rem/1.4375rem "DM Sans",
+        sans-serif;
 }
 
 .home-signup-form input::placeholder {
