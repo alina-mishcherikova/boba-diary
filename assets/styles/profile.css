@@ -191,8 +191,9 @@
 }
 
 .profile-summary {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
     align-items: center;
     gap: 2rem;
     padding-bottom: 2.5rem;
@@ -211,7 +212,9 @@
 
 .profile-label {
     color: var(--profile-secondary, #6b6875);
-    font: 500 0.625rem/0.8125rem "DM Mono", monospace;
+    font:
+        500 0.625rem/0.8125rem "DM Mono",
+        monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -224,6 +227,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 1rem clamp(1rem, 2.78vw, 2.5rem);
+    width: fit-content;
 }
 
 .profile-stats > div {
@@ -266,7 +270,9 @@
 .profile-diary-link {
     margin-inline-start: auto;
     color: var(--profile-brand);
-    font: 500 0.8125rem/1.1875rem "DM Sans", sans-serif;
+    font:
+        500 0.8125rem/1.1875rem "DM Sans",
+        sans-serif;
     text-decoration: none;
 }
 
@@ -319,7 +325,9 @@
     justify-content: space-between;
     gap: 0.5rem;
     color: var(--profile-muted);
-    font: 400 0.8125rem/1.125rem "DM Mono", monospace;
+    font:
+        400 0.8125rem/1.125rem "DM Mono",
+        monospace;
 }
 
 .profile-rating {
