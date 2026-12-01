@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\DrinkLog;
+use App\Entity\User;
+use App\Form\DrinkLogType;
+use App\Repository\StoreBubbleTeaRepository;
+use App\Repository\StoreRepository;
+use App\Service\PhotoSubmission;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+// user have the role ROLE_USER to access this controller
+#[IsGranted('ROLE_USER')]
+final class DrinkLogController extends AbstractController
+{
+    #[Route('/diary/log', name: 'app_diary_log', methods: ['GET', 'POST'])]
+    public function new(
+        Request $request,
+        StoreRepository $stores,
+        StoreBubbleTeaRepository $menu,
+        PhotoSubmission $submission,
+        #[CurrentUser] User $user,
+        #[MapQueryParameter] ?int $drink = null,
+    ): Response {
+        $items = $menu->findAvailableForDiary($drink);
+        $log = new DrinkLog();
+        $form = $this->createForm(DrinkLogType::class, $log, [
+            'stores' => $stores->findBy(['inactivated_at' => null], ['name' => 'ASC']),
+            'menu_items' => $items,
+            'selected_item' => null !== $drink && 1 === count($items) ? $items[0] : null,
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $item = $form->get('menuItem')->getData();
+            if ($item->getStoreId()->getId() !== $form->get('store')->getData()->getId()) {
+                $form->get('menuItem')->addError(new FormError('Choose a drink from the selected store.'));
+            } else {
+                $now = new \DateTimeImmutable();
+                $headline = $form->get('headline')->getData();
+                $note = implode("\n\n", array_filter([$headline, $log->getNote()], static fn (?string $text): bool => null !== $text && '' !== $text));
+
+                $log->setUserId($user->getId())
+                    ->setStoreBubbleTeaId($item->getId())
+                    ->setConsumedAt($now)
+                    ->setCreatedAt($now)
+                    ->setNote('' === $note ? null : $note);
+                $submission->save($log, $form->get('photo')->getData());
+
+                return $this->redirectToRoute('app_diary');
+            }
+        }
+
+        return $this->render('diary/log.html.twig', ['form' => $form, 'restrictedDrink' => null !== $drink]);
+    }
+}

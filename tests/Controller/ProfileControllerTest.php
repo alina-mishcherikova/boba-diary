@@ -61,16 +61,24 @@ final class ProfileControllerTest extends WebTestCase
         $this->client->request('GET', '/diary');
         self::assertResponseRedirects('/login');
 
+        $this->client->request('GET', '/diary/log');
+        self::assertResponseRedirects('/login');
+
         $this->client->loginUser($user);
+        $this->client->request('GET', '/diary/log');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.drink-log a[href="/bubble/tea"]');
+        self::assertSelectorNotExists('.drink-log a[href="/store"]');
+
         $this->client->request('GET', '/profile');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Mira');
         self::assertSelectorTextContains('.profile-identity', '@mira');
         self::assertSelectorTextContains('.profile-recent .profile-empty', 'logged any drinks yet');
         self::assertSelectorTextContains('.profile-added .profile-empty', 'added any drinks');
-        self::assertSelectorCount(2, '.profile-topbar-actions button[disabled]');
+        self::assertSelectorCount(1, '.profile-topbar-actions button[disabled]');
         self::assertSelectorCount(2, '.profile-summary-actions button[disabled]');
-        self::assertSelectorCount(2, '.profile-topbar-actions button > svg[aria-hidden="true"]');
+        self::assertSelectorCount(2, '.profile-topbar-actions > .btn > svg[aria-hidden="true"]');
         self::assertSelectorCount(2, '.profile-summary-actions button > svg[aria-hidden="true"]');
         self::assertSelectorNotExists('.profile-nav a[href="/my-locations"]');
         self::assertSelectorExists('.profile-suggest a[href="/bubble/tea"]');
@@ -188,6 +196,35 @@ final class ProfileControllerTest extends WebTestCase
         self::assertSelectorTextContains('.drink-score', 'No ratings yet');
         self::assertSelectorTextNotContains('.drink-stats', 'In your diary');
         self::assertSelectorTextContains('.drink-stores', 'No stores currently offer this drink.');
+
+        $this->client->request('GET', '/explore/drinks/'.$tea->getId());
+        $crawler = $this->client->clickLink('Log this drink');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'What did you drink?');
+        self::assertSelectorCount(5, '.drink-log form h2');
+        self::assertSelectorExists('.drink-log a[href="/store"]');
+        self::assertSelectorExists('.drink-log a[href="/bubble/tea"]');
+        $crawler = $this->client->submit($crawler->selectButton('Save to my diary')->form());
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('.drink-log-notes .form-input li');
+
+        $form = $crawler->selectButton('Save to my diary')->form([
+            'drink_log[rating]' => '4.5',
+            'drink_log[sugarLevel]' => '3',
+            'drink_log[temperature]' => '1',
+            'drink_log[iceLevel]' => '4',
+            'drink_log[headline]' => 'Lovely texture',
+            'drink_log[note]' => 'Chewy pearls.',
+        ]);
+        self::assertSame((string) $store->getId(), $form->getValues()['drink_log[store]']);
+        self::assertSame((string) $menuItem->getId(), $form->getValues()['drink_log[menuItem]']);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/diary');
+        $this->client->followRedirect();
+        self::assertSelectorCount(6, '.tasting-entry');
+        self::assertSelectorTextContains('.tasting-entry:first-child', '50% sugar · cold · extra ice');
+        self::assertSelectorTextContains('.tasting-entry:first-child .tasting-note', 'Lovely texture');
+        self::assertSelectorTextContains('.tasting-entry:first-child .tasting-note', 'Chewy pearls.');
     }
 
     public function testSignedInPagesShareNavigation(): void
@@ -210,7 +247,8 @@ final class ProfileControllerTest extends WebTestCase
             self::assertSelectorCount(1, 'header.profile-topbar');
             self::assertSelectorNotExists('header a[href="/login"]');
             self::assertSame(['Home', 'Explore', 'My Diary', 'Profile', 'My locations'], $crawler->filter('.profile-nav > *')->each(static fn ($item) => $item->text()));
-            self::assertSame(['Search', 'Log a drink'], $crawler->filter('.profile-topbar-actions button[disabled]')->each(static fn ($button) => $button->text()));
+            self::assertSame(['Search'], $crawler->filter('.profile-topbar-actions button[disabled]')->each(static fn ($button) => $button->text()));
+            self::assertSelectorTextContains('.profile-topbar-actions a[href="/diary/log"]', 'Log a drink');
             self::assertSelectorCount(1, '.profile-nav a[href="/explore"]');
             self::assertSelectorExists('.profile-nav a[href="/diary"]');
 

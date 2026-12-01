@@ -1,0 +1,67 @@
+{% extends '_catalog_form.html.twig' %}
+
+{% set heading = 'What did you drink?' %}
+{% set form_class = 'drink-log' %}
+{% set back_url = path('app_diary') %}
+{% set back_label = 'Back to My Diary' %}
+{% set introduction = 'Only the store, the drink and the rating are required. Everything else is a bonus.' %}
+{% set submit_label = 'Save to my diary' %}
+
+{% block submit_icon %}
+    {{ ux_icon('tabler:plus', {width: 18, height: 18, 'aria-hidden': 'true'}) }}
+{% endblock %}
+
+{% block panels %}
+    <section class="catalog-form-panel drink-log-choice">
+        <h2>{{ form_label(form.store) }}</h2>
+        <div class="drink-log-select">
+            {{ ux_icon('tabler:search', {width: 18, height: 18, 'aria-hidden': 'true'}) }}
+            {{ form_widget(form.store) }}
+        </div>
+        {{ form_errors(form.store) }}
+        {% if is_granted('ROLE_OWNER') %}
+            <a class="drink-log-suggest" href="{{ path('app_store') }}">+ Suggest a store</a>
+        {% endif %}
+    </section>
+
+    <section class="catalog-form-panel drink-log-choice">
+        <h2>{{ form_label(form.menuItem, 'Bubble tea') }}</h2>
+        <div class="drink-log-select">
+            {{ ux_icon('tabler:search', {width: 18, height: 18, 'aria-hidden': 'true'}) }}
+            {{ form_widget(form.menuItem) }}
+        </div>
+        {{ form_errors(form.menuItem) }}
+        <div class="drink-log-choice-links">
+            <a class="drink-log-suggest" href="{{ path('app_bubble_tea') }}">+ Suggest a bubble tea</a>
+            {% if restrictedDrink %}
+                <a class="drink-log-reset" href="{{ path('app_diary_log') }}">Choose another drink</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="catalog-form-panel drink-log-customizations">
+        <h2>How you had it</h2>
+        {% for field in [form.sugarLevel, form.temperature, form.iceLevel] %}
+            <fieldset>
+                <legend>{{ field.vars.label|default(field.vars.name|humanize) }}</legend>
+                {{ form_errors(field) }}
+                <div class="drink-log-segments">
+                    {% for choice in field %}
+                        {{ form_widget(choice) }}
+                        {{ form_label(choice) }}
+                    {% endfor %}
+                </div>
+                {% do field.setRendered %}
+            </fieldset>
+        {% endfor %}
+    </section>
+
+    {% include 'catalog/_photo_upload.html.twig' with {field: form.photo} only %}
+
+    <section class="catalog-form-panel drink-log-notes">
+        <h2>Your rating and notes</h2>
+        {{ form_row(form.rating, {row_attr: {class: 'form-input'}}) }}
+        {{ form_row(form.headline, {row_attr: {class: 'form-input'}}) }}
+        {{ form_row(form.note, {row_attr: {class: 'form-input'}, attr: {rows: 4}}) }}
+    </section>
+{% endblock %}

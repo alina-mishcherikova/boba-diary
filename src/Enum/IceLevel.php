@@ -7,6 +7,7 @@ enum IceLevel: int
     case None = 1;
     case Less = 2;
     case Normal = 3;
+    case Extra = 4;
 
     public function label(): string
     {
@@ -14,6 +15,7 @@ enum IceLevel: int
             self::None => 'Sans glaçons',
             self::Less => 'Peu de glaçons',
             self::Normal => 'Quantité normale de glaçons',
+            self::Extra => 'Plus de glaçons',
         };
     }
 }

@@ -16,28 +16,22 @@ class StoreBubbleTeaRepository extends ServiceEntityRepository
         parent::__construct($registry, StoreBubbleTea::class);
     }
 
-//    /**
-//     * @return StoreBubbleTea[] Returns an array of StoreBubbleTea objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('s.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /** @return list<StoreBubbleTea> */
+    public function findAvailableForDiary(?int $drinkId): array
+    {
+        $query = $this->createQueryBuilder('item')
+            ->addSelect('store', 'tea')
+            ->join('item.store_id', 'store')
+            ->join('item.bubbleTea', 'tea')
+            ->where('item.is_available = true')
+            ->andWhere('store.inactivated_at IS NULL')
+            ->andWhere('tea.inactivated_at IS NULL')
+            ->orderBy('tea.name', 'ASC');
 
-//    public function findOneBySomeField($value): ?StoreBubbleTea
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if (null !== $drinkId) {
+            $query->andWhere('tea.id = :drink')->setParameter('drink', $drinkId);
+        }
+
+        return $query->getQuery()->getResult();
+    }
 }

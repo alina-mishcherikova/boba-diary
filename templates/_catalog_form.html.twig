@@ -18,7 +18,10 @@
             {{ form_errors(form) }}
             {% block panels %}{% endblock %}
             <div class="catalog-form-actions">
-                <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+                <button type="submit" class="btn btn-primary">
+                    {% block submit_icon %}{% endblock %}
+                    {{ submit_label }}
+                </button>
             </div>
         {{ form_end(form) }}
     </main>

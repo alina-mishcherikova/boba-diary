@@ -1,6 +1,6 @@
 {% set log = entry[0] %}
 {% set temperature_labels = {Cold: 'cold', Lukewarm: 'warm', Hot: 'hot'} %}
-{% set ice_labels = {None: 'no ice', Less: 'less ice', Normal: 'normal ice'} %}
+{% set ice_labels = {None: 'no ice', Less: 'less ice', Normal: 'normal ice', Extra: 'extra ice'} %}
 {% set customizations = [
     log.sugarLevel ? log.sugarLevel.label()|replace({' %': '%'}) ~ ' sugar' : null,
     log.temperature ? temperature_labels[log.temperature.name] : null,
@@ -18,6 +18,7 @@
         {% if customizations %}
             <p class="tasting-customization">{{ customizations|join(' · ') }}</p>
         {% endif %}
+        {% if log.note %}<p class="tasting-note">{{ log.note|nl2br }}</p>{% endif %}
     </div>
 
     <div class="tasting-score">

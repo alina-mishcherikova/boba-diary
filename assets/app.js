@@ -12,5 +12,7 @@ import './styles/home.css';
 import './styles/profile.css';
 import './styles/diary.css';
 import './styles/drink.css';
+import './styles/diary-log.css';
 
 import './catalog/upload.js';
+import './diary-log.js';

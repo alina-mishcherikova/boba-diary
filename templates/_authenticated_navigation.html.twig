@@ -18,7 +18,10 @@
 
     <div class="profile-topbar-actions">
         {% include '_disabled_button.html.twig' with { label: 'Search', icon: 'tabler:search', variant: 'secondary' } only %}
-        {% include '_disabled_button.html.twig' with { label: 'Log a drink', icon: 'tabler:plus', variant: 'primary' } only %}
+        <a class="btn btn-primary profile-button" href="{{ path('app_diary_log') }}"{% if current_route == 'app_diary_log' %} aria-current="page"{% endif %}>
+            {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+            Log a drink
+        </a>
         {% if current_route == 'app_explore_drink' %}
             <a class="drink-nav-profile" href="{{ path('app_profile') }}" aria-label="Open profile">
                 {{ ux_icon('tabler:user', {width: 16, height: 16, 'aria-hidden': 'true'}) }}

@@ -37,7 +37,10 @@
                 </dl>
 
                 <div class="drink-actions">
-                    {% include '_disabled_button.html.twig' with {label: 'Log this drink', icon: 'tabler:plus', variant: 'primary'} only %}
+                    <a class="btn btn-primary" href="{{ path('app_diary_log', {drink: drink.id}) }}">
+                        {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                        Log this drink
+                    </a>
                     <a class="btn btn-secondary" href="{{ path('app_diary', {drink: drink.id}) }}">Open my entries</a>
                 </div>
             </div>
