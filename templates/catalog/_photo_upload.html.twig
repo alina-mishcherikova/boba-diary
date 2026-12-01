@@ -4,6 +4,7 @@
         {{ ux_icon('tabler:camera', {width: 24, height: 24, fill: 'none', 'aria-hidden': 'true'}) }}
         <span>Drop a photo, or browse</span>
         <small class="profile-label">One image · JPG, PNG or WebP · Optional</small>
+        <img class="catalog-upload-preview" data-catalog-preview alt="Selected photo preview" hidden>
         <span data-catalog-filename aria-live="polite"></span>
         {{ form_widget(field, {attr: {'aria-label': 'Choose a photo', 'data-catalog-upload': true}}) }}
     </label>

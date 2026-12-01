@@ -39,39 +39,21 @@
             {% endif %}
         </section>
 
+        {% if bubbleTeas is not empty %}
         <div class="profile-contributions">
             <section class="profile-added" aria-labelledby="added-title">
                 <div class="profile-section-heading">
                     <h2 id="added-title">Drinks you added</h2>
                     <span class="profile-label profile-muted">{{ bubbleTeas|length }} {{ bubbleTeas|length == 1 ? 'suggestion' : 'suggestions' }}</span>
                 </div>
-                {% if bubbleTeas is empty %}
-                    <p class="profile-empty">You haven’t added any drinks yet.</p>
-                {% else %}
-                    <ul class="profile-added-list">
-                        {% for bubbleTea in bubbleTeas %}
-                            {% include 'profile/_added_card.html.twig' with { bubbleTea: bubbleTea } only %}
-                        {% endfor %}
-                    </ul>
-                {% endif %}
+                <ul class="profile-added-list">
+                    {% for bubbleTea in bubbleTeas %}
+                        {% include 'profile/_added_card.html.twig' with { bubbleTea: bubbleTea } only %}
+                    {% endfor %}
+                </ul>
             </section>
-
-            <aside class="profile-suggest" aria-labelledby="suggest-title">
-                <div>
-                    <h2 id="suggest-title">Know a spot we don’t?</h2>
-                    <p>Add a store or a drink to the catalog.</p>
-                </div>
-                <img class="profile-shop-photo" src="{{ asset('images/profile/tea-shop.png') }}" alt="">
-                <div class="profile-suggest-actions">
-                    {% if is_granted('ROLE_OWNER') %}
-                        <a class="btn profile-button profile-button-dark" href="{{ path('app_store') }}">Suggest a store</a>
-                    {% else %}
-                        <button class="btn profile-button profile-button-dark" type="button" disabled>Suggest a store</button>
-                    {% endif %}
-                    <a class="btn btn-secondary profile-button" href="{{ path('app_bubble_tea') }}">Suggest a drink</a>
-                </div>
-            </aside>
         </div>
+        {% endif %}
     </main>
 
     {% include '_diary_footer.html.twig' %}

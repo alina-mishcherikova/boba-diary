@@ -829,3 +829,15 @@ article.explore-card > div {
     opacity: 0;
     cursor: pointer;
 }
+
+.catalog-upload-preview {
+    display: block;
+    width: min(100%, 24rem);
+    max-height: 16rem;
+    border-radius: 0.75rem;
+    object-fit: contain;
+}
+
+.catalog-upload-preview[hidden] {
+    display: none;
+}

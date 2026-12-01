@@ -80,6 +80,7 @@
 }
 
 .drink-log-select .drink-log-search {
+    box-sizing: border-box;
     width: 100%;
     min-width: 0;
     padding: 0.6rem 1rem 0.6rem 2.5rem;
@@ -178,10 +179,6 @@
 
 .drink-log .catalog-form-actions .btn {
     gap: 0.5rem;
-}
-
-.drink-log-customizations {
-    align-self: start;
 }
 
 .tasting-note {
