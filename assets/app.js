@@ -17,3 +17,4 @@ import './styles/diary-log.css';
 import './catalog/upload.js';
 import './diary-log.js';
 import './nav-search.js';
+import './store-menu-search.js';

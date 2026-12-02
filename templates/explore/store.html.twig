@@ -4,23 +4,34 @@
 
 {% block body %}
     <main class="explore">
-        <a href="{{ path('app_explore') }}">← Back to explore</a>
+        <a class="btn btn-ghost" href="{{ path('app_explore') }}">
+            {{ ux_icon('tabler:arrow-left', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+            Back to explore
+        </a>
         {% include '_photo.html.twig' with {url: store.imageUrl, class: 'explore-cover'} only %}
         <header class="explore-store-heading">
             <div>
                 <p class="profile-label">{{ store.address }}, {{ store.city }}, {{ store.country }}</p>
                 <h1>{{ store.name }}</h1>
             </div>
-            <a class="btn btn-secondary" href="{{ path('app_bubble_tea') }}">Suggest a drink</a>
+            <a class="btn btn-secondary" href="{{ path('app_bubble_tea') }}">Suggest a new drink</a>
         </header>
+        {% for message in app.flashes('success') %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
         {% set menu = store.storeBubbleTeas|filter(item => item.bubbleTea and not item.bubbleTea.inactivatedAt) %}
-        <h2>Menu <small class="profile-label">{{ menu|length }} drinks</small></h2>
+        <div class="explore-menu-heading">
+            <h2>Menu <small class="profile-label">{{ menu|length }} drinks</small></h2>
+            <button class="btn btn-primary" type="button" data-open-menu-drink{% if not store.currency %} disabled{% endif %}>
+                Add existing drink
+            </button>
+        </div>
         <ul class="explore-menu">
             {% for item in menu %}
                 <li>
                     {% include '_photo.html.twig' with {url: item.bubbleTea.imageUrl, class: 'explore-menu-photo'} only %}
                     <div>
-                        <strong><a href="{{ path('app_explore_drink', {id: item.bubbleTea.id}) }}">{{ item.bubbleTea.name }}</a></strong>
+                        <strong><a href="{{ path('app_explore_drink', {id: item.bubbleTea.id}) }}" class="btn btn-ghost">{{ item.bubbleTea.name }}</a></strong>
                         {% if item.bubbleTea.description %}<p class="drink-description">{{ item.bubbleTea.description }}</p>{% endif %}
                     </div>
                     {% if not item.available %}<span>Sold out</span>{% endif %}
@@ -33,6 +44,37 @@
                 <li>No drinks on this menu yet.</li>
             {% endfor %}
         </ul>
+
+        {% if not store.currency %}<p>This store has no currency set, so menu drinks cannot be added yet.</p>{% endif %}
+
+        {% if store.currency %}
+            <dialog class="menu-drink-dialog" aria-labelledby="add-menu-drink-title" data-menu-drink-dialog{% if form.vars.submitted and not form.vars.valid %} open{% endif %}>
+                <div class="menu-drink-dialog-heading">
+                    <h2 id="add-menu-drink-title">Add a drink to {{ store.name }}</h2>
+                    <button class="menu-drink-close" type="button" aria-label="Close" data-close-menu-drink>×</button>
+                </div>
+                <p>Search for an existing drink, then enter its price.</p>
+                {{ form_start(form, {action: path('app_explore_store_add_drink', {id: store.id}), attr: {'data-menu-drink-form': true}}) }}
+                    {{ form_errors(form) }}
+                    <div class="menu-drink-search" data-menu-drink-search data-url="{{ path('app_explore_drink_suggestions') }}" hidden>
+                        <label for="menu-drink-query">Search drinks</label>
+                        <input id="menu-drink-query" type="search" autocomplete="off" placeholder="Start typing a drink name…" data-menu-drink-input>
+                        <div class="menu-drink-results" role="listbox" aria-label="Drink suggestions" data-menu-drink-results hidden></div>
+                        <p class="menu-drink-selected" aria-live="polite" data-menu-drink-selected></p>
+                    </div>
+                    <div class="menu-drink-fallback" data-menu-drink-fallback>
+                        {{ form_label(form.bubbleTea, 'Existing drink') }}
+                        {{ form_widget(form.bubbleTea) }}
+                    </div>
+                    {{ form_errors(form.bubbleTea) }}
+                    {{ form_row(form.price, {label: 'Price (' ~ store.currency.code ~ ')', row_attr: {class: 'form-input'}}) }}
+                    <div class="menu-drink-form-actions">
+                        <button class="btn btn-secondary" type="button" data-close-menu-drink>Cancel</button>
+                        <button class="btn btn-primary" type="submit">Add to menu</button>
+                    </div>
+                {{ form_end(form) }}
+            </dialog>
+        {% endif %}
     </main>
     {% include '_diary_footer.html.twig' %}
 {% endblock %}

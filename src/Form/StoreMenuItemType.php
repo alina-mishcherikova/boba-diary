@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\BubbleTea;
 use App\Entity\StoreBubbleTea;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -21,6 +22,9 @@ final class StoreMenuItemType extends AbstractType
                 'class' => BubbleTea::class,
                 'choice_label' => 'name',
                 'placeholder' => 'Choose a drink',
+                'query_builder' => static fn (EntityRepository $repository) => $repository->createQueryBuilder('drink')
+                    ->where('drink.inactivated_at IS NULL')
+                    ->orderBy('drink.name', 'ASC'),
                 'constraints' => [new Assert\NotNull()],
             ])
             ->add('price', MoneyType::class, [
@@ -31,15 +35,21 @@ final class StoreMenuItemType extends AbstractType
                     new Assert\PositiveOrZero(),
                     new Assert\LessThanOrEqual('99999999.99'),
                 ],
-            ])
-            ->add('is_available', CheckboxType::class, [
+            ]);
+
+        if ($options['include_availability']) {
+            $builder->add('is_available', CheckboxType::class, [
                 'label' => 'Available',
                 'required' => false,
             ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => StoreBubbleTea::class]);
+        $resolver->setDefaults([
+            'data_class' => StoreBubbleTea::class,
+            'include_availability' => true,
+        ]);
     }
 }
