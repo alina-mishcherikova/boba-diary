@@ -5,7 +5,7 @@
 {% block body %}
     <main class="tasting-history">
         <h1>My Diary</h1>
-        {% if filtered %}<a href="{{ path('app_diary') }}">Show all entries</a>{% endif %}
+        {% if filtered %}<a href="{{ path('app_diary') }}" class="btn btn-ghost">Show all entries</a>{% endif %}
 
         <div class="tasting-history-content">
             {% for key, month in months %}
