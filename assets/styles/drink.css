@@ -15,14 +15,13 @@
     padding: 3rem var(--profile-gutter) 6rem;
 }
 
-.drink-page :is(h1, h2, p, dl, dd, ul) {
-    margin: 0;
+.drink-page .btn-ghost:focus-visible {
+    outline: 2px solid var(--profile-brand);
+    outline-offset: 2px;
 }
 
-.drink-back {
-    color: var(--profile-brand);
-    font-weight: 500;
-    text-decoration: none;
+.drink-page :is(h1, h2, p, dl, dd, ul) {
+    margin: 0;
 }
 
 .drink-hero,
@@ -184,7 +183,9 @@
 .drink-spread,
 .drink-store-info .profile-rating,
 .drink-price {
-    font: 400 0.8125rem/1.125rem "DM Mono", monospace;
+    font:
+        400 0.8125rem/1.125rem "DM Mono",
+        monospace;
 }
 
 .drink-price {

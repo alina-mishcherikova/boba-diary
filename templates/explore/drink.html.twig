@@ -4,7 +4,12 @@
 
 {% block body %}
     <main class="drink-page">
-        <a class="drink-back" href="{{ path('app_explore', {tab: 'drinks'}) }}">← Back to explore</a>
+        {% if storeBackUrl %}
+            <a class="btn btn-ghost" href="{{ storeBackUrl }}">
+                {{ ux_icon('tabler:arrow-left', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                Back to store
+            </a>
+        {% endif %}
 
         <section class="drink-hero" aria-labelledby="drink-title">
             {% include '_photo.html.twig' with {url: drink.imageUrl, class: 'drink-hero-photo'} only %}
