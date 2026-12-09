@@ -68,7 +68,6 @@ install-log.txt
 # Local History for Visual Studio Code
 .history/
 
-.env
 .env.local
 .env.*.local
 .env.dev
@@ -86,3 +85,7 @@ yarn-error.log
 
 /public/uploads/catalog/
 /public/uploads/diary/
+
+###> phpstan/phpstan ###
+phpstan.neon
+###< phpstan/phpstan ###
