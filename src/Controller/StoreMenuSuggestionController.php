@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\Report;
 use App\Entity\Store;
 use App\Entity\StoreBubbleTea;
+use App\Form\ReportType;
 use App\Form\StoreMenuItemType;
 use App\Repository\DrinkLogRepository;
 use App\Repository\StoreBubbleTeaRepository;
@@ -54,6 +56,7 @@ final class StoreMenuSuggestionController extends AbstractController
         return $this->render('explore/store.html.twig', [
             'store' => $store,
             'ratings' => $logs->getAverageRatings($store->getId()),
+            'reportForm' => $this->createForm(ReportType::class, new Report())->createView(),
             'form' => $form,
         ]);
     }
