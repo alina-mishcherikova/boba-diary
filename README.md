@@ -11,7 +11,21 @@ The development stack includes PHP, MySQL, phpMyAdmin, and a Node.js service tha
 ## Run locally
 
 1. Clone the repository and open its directory.
-2. Build and start the development stack:
+2. Generate an application secret using Docker:
+
+   ```bash
+   docker run --rm php:8.5-cli php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
+   ```
+
+   Create `.env.dev.local` in the project root and paste the generated value:
+
+   ```dotenv
+   APP_SECRET=paste-the-generated-value-here
+   ```
+
+   Keep this file private. Git ignores it, and Symfony reads it automatically in development.
+
+3. Build and start the development stack:
 
    ```bash
    docker compose up --build --wait
@@ -19,7 +33,7 @@ The development stack includes PHP, MySQL, phpMyAdmin, and a Node.js service tha
 
    The assets service builds Encore before PHP starts. On first startup, the PHP container installs its dependencies, waits for MySQL, and runs the Doctrine migrations.
 
-3. Open the application at [https://localhost](https://localhost). Your browser may ask you to accept the local development TLS certificate.
+4. Open the application at [https://localhost](https://localhost). Your browser may ask you to accept the local development TLS certificate.
 
    phpMyAdmin is available at [http://localhost:8080](http://localhost:8080). Use `database` as the server, `app` as the username, and `toto` as the password.
 
@@ -49,12 +63,12 @@ docker compose run --rm assets npm run watch
 
 The committed `.env` file contains development defaults for Docker and MySQL. Keep machine-specific overrides in `.env.local`; do not commit that file. Change the sample credentials before using this setup outside local development.
 
-Generate a local `APP_SECRET` and add it to `.env.local`:
+Keep `APP_SECRET=` empty in the committed `.env`. Each developer generates a private key and stores it in `.env.dev.local` as described above. Reuse that key between container restarts.
+
+If PHP is installed locally, you can also generate the key with:
 
 ```bash
 php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
 ```
 
-```dotenv
-APP_SECRET=paste-the-generated-value-here
-```
+For production, supply `APP_SECRET` explicitly through the deployment environment or a secret manager.
