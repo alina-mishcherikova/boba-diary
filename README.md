@@ -2,6 +2,10 @@
 
 A Symfony web application for browsing bubble tea stores and drinks, and keeping a personal drink diary.
 
+The catalog is maintained collaboratively. Any signed-in user (`ROLE_USER`) can add an existing drink to a store's menu through `/explore/stores/{id}/menu` and enter the price they observed in that store's configured currency. This contribution is open to all signed-in users because prices and menus can change over time.
+
+Each drink can appear only once on a store's menu. Adding a contribution does not overwrite the price of an existing menu item. Users can report incorrect or outdated prices and other catalog information through the reporting system for administrator review.
+
 ## Requirements
 
 - Docker with Docker Compose v2
