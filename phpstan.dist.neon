@@ -1,5 +1,8 @@
 parameters:
-    level: 6
+    level: 7
+    doctrine:
+        # Forms populate new entities before Doctrine persists the required fields.
+        allowNullablePropertyForRequiredField: true
     paths:
         - bin/
         - config/
