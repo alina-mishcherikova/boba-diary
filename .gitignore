@@ -70,7 +70,6 @@ install-log.txt
 
 .env.local
 .env.*.local
-.env.dev
 ###> phpunit/phpunit ###
 /phpunit.xml
 /.phpunit.cache/
