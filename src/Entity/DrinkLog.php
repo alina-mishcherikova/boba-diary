@@ -17,8 +17,6 @@ class DrinkLog
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $user_id = null;
 
     #[ORM\Column]
     private ?int $store_bubble_tea_id = null;
@@ -54,22 +52,25 @@ class DrinkLog
     #[ORM\Column(type: Types::INTEGER, nullable: true, enumType: IceLevel::class)]
     private ?IceLevel $ice_level = null;
 
+    #[ORM\ManyToOne(inversedBy: 'drinkLogs')]
+    private ?User $user_id = null;
+
+    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+    private ?Currency $currency = null;
+
+    #[ORM\ManyToOne(inversedBy: 'drinkLogs')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $user = null;
+
+    #[ORM\ManyToOne(inversedBy: 'drinkLogs')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Store $bubbleStore = null;
+
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getUserId(): ?int
-    {
-        return $this->user_id;
-    }
-
-    public function setUserId(int $user_id): static
-    {
-        $this->user_id = $user_id;
-
-        return $this;
-    }
 
     public function getStoreBubbleTeaId(): ?int
     {
@@ -212,6 +213,54 @@ class DrinkLog
     public function setIceLevel(?IceLevel $ice_level): static
     {
         $this->ice_level = $ice_level;
+
+        return $this;
+    }
+
+    public function getUserId(): ?User
+    {
+        return $this->user_id;
+    }
+
+    public function setUserId(?User $user_id): static
+    {
+        $this->user_id = $user_id;
+
+        return $this;
+    }
+
+    public function getCurrency(): ?Currency
+    {
+        return $this->currency;
+    }
+
+    public function setCurrency(?Currency $currency): static
+    {
+        $this->currency = $currency;
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getBubbleStore(): ?Store
+    {
+        return $this->bubbleStore;
+    }
+
+    public function setBubbleStore(?Store $bubbleStore): static
+    {
+        $this->bubbleStore = $bubbleStore;
 
         return $this;
     }

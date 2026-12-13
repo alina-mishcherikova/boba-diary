@@ -74,10 +74,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'author')]
     private Collection $reports;
 
+    /**
+     * @var Collection<int, DrinkLog>
+     */
+    #[ORM\OneToMany(targetEntity: DrinkLog::class, mappedBy: 'user_id')]
+    private Collection $drinkLogs;
+
     public function __construct()
     {
         $this->bubbleTeas = new ArrayCollection();
         $this->reports = new ArrayCollection();
+        $this->drinkLogs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -285,6 +292,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             // set the owning side to null (unless already changed)
             if ($report->getAuthor() === $this) {
                 $report->setAuthor(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, DrinkLog>
+     */
+    public function getDrinkLogs(): Collection
+    {
+        return $this->drinkLogs;
+    }
+
+    public function addDrinkLog(DrinkLog $drinkLog): static
+    {
+        if (!$this->drinkLogs->contains($drinkLog)) {
+            $this->drinkLogs->add($drinkLog);
+            $drinkLog->setUserId($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDrinkLog(DrinkLog $drinkLog): static
+    {
+        if ($this->drinkLogs->removeElement($drinkLog)) {
+            // set the owning side to null (unless already changed)
+            if ($drinkLog->getUserId() === $this) {
+                $drinkLog->setUserId(null);
             }
         }
 
