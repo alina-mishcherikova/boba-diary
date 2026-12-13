@@ -133,7 +133,7 @@ class DrinkLog
 
     public function getPhotoUrl(): ?string
     {
-        return null === $this->photo_name ? null : '/uploads/diary/'.$this->photo_name;
+        return null === $this->photo_name ? null : 'uploads/diary/'.$this->photo_name;
     }
 
     public function setPhotoUrl(?string $photo_url): static

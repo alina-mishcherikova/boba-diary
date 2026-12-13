@@ -80,7 +80,7 @@ class BubbleTea
 
     public function getImageUrl(): ?string
     {
-        return null === $this->image_name ? null : '/uploads/catalog/'.$this->image_name;
+        return null === $this->image_name ? null : 'uploads/catalog/'.$this->image_name;
     }
 
     public function setImageUrl(?string $image_url): static
