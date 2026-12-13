@@ -36,6 +36,16 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		if find ./migrations -iname '*.php' -print -quit | grep --quiet .; then
 			php bin/console doctrine:migrations:migrate --no-interaction --no-all-or-nothing
 		fi
+
+		# Load the demo data on the first start of a development database only:
+		# an existing user means the database is already in use, so it is never purged.
+		if [ "$APP_ENV" != 'prod' ] && php bin/console list doctrine --raw 2>/dev/null | grep -q '^doctrine:fixtures:load'; then
+			USER_COUNT=$(php bin/console dbal:run-sql "SELECT COUNT(*) AS users FROM user" | grep -Eo '[0-9]+' | tail -n 1)
+			if [ "$USER_COUNT" = '0' ]; then
+				echo 'Empty database: loading the demo data'
+				php bin/console doctrine:fixtures:load --no-interaction --append
+			fi
+		fi
 	fi
 
 	echo 'PHP app ready!'
