@@ -1,0 +1,21 @@
+App\Entity\BubbleTea:
+    operations:
+        ApiPlatform\Metadata\Get: ~
+        ApiPlatform\Metadata\GetCollection: ~
+        ApiPlatform\Metadata\Post:
+            security: "is_granted('ROLE_USER')"
+            securityPostDenormalize: 'object.getCreatedBy() == user'
+            extraProperties:
+                throw_on_access_denied: true
+        ApiPlatform\Metadata\Put:
+            security: "is_granted('ROLE_USER') and object.getCreatedBy() == user"
+            securityPostDenormalize: 'object.getCreatedBy() == user and previous_object.getCreatedBy() == user'
+            extraProperties:
+                throw_on_access_denied: true
+        ApiPlatform\Metadata\Patch:
+            security: "is_granted('ROLE_USER') and object.getCreatedBy() == user"
+            securityPostDenormalize: 'object.getCreatedBy() == user and previous_object.getCreatedBy() == user'
+            extraProperties:
+                throw_on_access_denied: true
+        ApiPlatform\Metadata\Delete:
+            security: "is_granted('ROLE_USER') and object.getCreatedBy() == user"
