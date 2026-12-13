@@ -71,8 +71,12 @@ final class ReportCrudController extends AbstractCrudController
                 $entityInstance->setReviewAt(new \DateTimeImmutable())->setReviewBy($user);
             }
 
-            if (ReportStatus::Accepted === $entityInstance->getStatus() && null !== $entityInstance->getBubbleTea()) {
-                $entityInstance->getBubbleTea()->setInactivatedAt(new \DateTimeImmutable());
+            if (ReportStatus::Accepted === $entityInstance->getStatus()) {
+                // An accepted report removes its target (drink or store) from the public catalog.
+                $target = $entityInstance->getBubbleTea() ?? $entityInstance->getStore();
+                if (null !== $target && null === $target->getInactivatedAt()) {
+                    $target->setInactivatedAt(new \DateTimeImmutable());
+                }
             }
         }
 
