@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\BubbleTea;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -17,17 +18,42 @@ class BubbleTeaRepository extends ServiceEntityRepository
     }
 
     /** @return list<array{id: int, label: string}> */
-    public function searchForExplore(string $query): array
+    public function searchForExplore(string $query, User $user): array
     {
         return $this->createQueryBuilder('drink')
             ->select('drink.id AS id', 'drink.name AS label')
             ->where('drink.inactivated_at IS NULL')
+            ->andWhere('NOT EXISTS (SELECT report.id FROM App\\Entity\\Report report WHERE report.bubbleTea = drink AND report.author = :user)')
             ->andWhere('LOWER(drink.name) LIKE :query')
+            ->setParameter('user', $user)
             ->setParameter('query', '%'.mb_strtolower(trim($query)).'%')
             ->orderBy('drink.name', 'ASC')
             ->setMaxResults(10)
             ->getQuery()
             ->getArrayResult();
+    }
+
+    /** @return list<BubbleTea> */
+    public function findForExplore(User $user): array
+    {
+        return $this->createQueryBuilder('drink')
+            ->where('drink.inactivated_at IS NULL')
+            ->andWhere('NOT EXISTS (SELECT report.id FROM App\\Entity\\Report report WHERE report.bubbleTea = drink AND report.author = :user)')
+            ->setParameter('user', $user)
+            ->orderBy('drink.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function countForExplore(User $user): int
+    {
+        return (int) $this->createQueryBuilder('drink')
+            ->select('COUNT(drink.id)')
+            ->where('drink.inactivated_at IS NULL')
+            ->andWhere('NOT EXISTS (SELECT report.id FROM App\\Entity\\Report report WHERE report.bubbleTea = drink AND report.author = :user)')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
 //    /**

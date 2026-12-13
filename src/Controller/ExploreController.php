@@ -28,7 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ExploreController extends AbstractController
 {
     #[Route('/explore/suggestions', name: 'app_explore_suggestions', methods: ['GET'])]
-    public function suggestions(Request $request, StoreRepository $stores, BubbleTeaRepository $drinks): JsonResponse
+    public function suggestions(Request $request, StoreRepository $stores, BubbleTeaRepository $drinks, #[CurrentUser] User $user): JsonResponse
     {
         $query = trim($request->query->getString('q'));
         $results = [];
@@ -41,7 +41,7 @@ final class ExploreController extends AbstractController
             ];
         }
 
-        foreach ($drinks->searchForExplore($query) as $drink) {
+        foreach ($drinks->searchForExplore($query, $user) as $drink) {
             $results[] = [
                 'label' => $drink['label'],
                 'type' => 'Bubble tea',
@@ -53,7 +53,7 @@ final class ExploreController extends AbstractController
     }
 
     #[Route('/explore/drink-suggestions', name: 'app_explore_drink_suggestions', methods: ['GET'])]
-    public function drinkSuggestions(Request $request, BubbleTeaRepository $drinks): JsonResponse
+    public function drinkSuggestions(Request $request, BubbleTeaRepository $drinks, #[CurrentUser] User $user): JsonResponse
     {
         $query = trim($request->query->getString('q'));
 
@@ -61,20 +61,20 @@ final class ExploreController extends AbstractController
             return $this->json([]);
         }
 
-        return $this->json($drinks->searchForExplore($query));
+        return $this->json($drinks->searchForExplore($query, $user));
     }
 
     #[Route('/explore/{tab}', name: 'app_explore', defaults: ['tab' => 'stores'], requirements: ['tab' => 'stores|drinks'], methods: ['GET'])]
-    public function index(string $tab, StoreRepository $stores, BubbleTeaRepository $drinks, DrinkLogRepository $logs): Response
+    public function index(string $tab, StoreRepository $stores, BubbleTeaRepository $drinks, #[CurrentUser] User $user): Response
     {
         $active = ['inactivated_at' => null];
 
         return $this->render('explore/index.html.twig', [
             'tab' => $tab,
             'stores' => 'stores' === $tab ? $stores->findBy($active, ['name' => 'ASC']) : [],
-            'drinks' => 'drinks' === $tab ? $drinks->findBy($active, ['name' => 'ASC']) : [],
+            'drinks' => 'drinks' === $tab ? $drinks->findForExplore($user) : [],
             'storeCount' => $stores->count($active),
-            'drinkCount' => $drinks->count($active),
+            'drinkCount' => 'drinks' === $tab ? $drinks->countForExplore($user) : $drinks->count($active),
 
         ]);
     }
