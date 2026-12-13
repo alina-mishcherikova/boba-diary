@@ -64,14 +64,11 @@ final class DrinkLogController extends AbstractController
                 $form->get('menuItem')->addError(new FormError('Choose a drink from the selected store.'));
             } else {
                 $now = new \DateTimeImmutable();
-                $headline = $form->get('headline')->getData();
-                $note = implode("\n\n", array_filter([$headline, $log->getNote()], static fn (?string $text): bool => null !== $text && '' !== $text));
 
                 $log->setUser($user)
                     ->setMenuItem($item)
                     ->setConsumedAt($now)
-                    ->setCreatedAt($now)
-                    ->setNote('' === $note ? null : $note);
+                    ->setCreatedAt($now);
                 $submission->save($log, $form->get('photo')->getData());
 
                 return $this->redirectToRoute('app_diary');

@@ -7,7 +7,9 @@
 }
 
 .drink-log .catalog-form-heading h1 {
-    font: 500 clamp(2.25rem, 5vw, 3.25rem)/1 "Bricolage Grotesque", sans-serif;
+    font:
+        500 clamp(2.25rem, 5vw, 3.25rem)/1 "Bricolage Grotesque",
+        sans-serif;
     letter-spacing: -0.03em;
 }
 
@@ -23,7 +25,9 @@
 
 .drink-log .catalog-form-panel h2 {
     color: #17161a;
-    font: 500 1.125rem/1.3 "Bricolage Grotesque", sans-serif;
+    font:
+        500 1.125rem/1.3 "Bricolage Grotesque",
+        sans-serif;
     letter-spacing: 0;
     text-transform: none;
 }
@@ -179,6 +183,12 @@
 
 .drink-log .catalog-form-actions .btn {
     gap: 0.5rem;
+}
+
+.tasting-headline {
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .tasting-note {

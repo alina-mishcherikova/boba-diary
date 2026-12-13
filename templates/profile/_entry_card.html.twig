@@ -14,8 +14,8 @@
             {% include '_pearl_rating.html.twig' with {rating: log.rating} only %}
             <time datetime="{{ log.consumedAt|date('c') }}">{{ log.consumedAt|date('d M', 'Europe/Paris') }}</time>
         </div>
-        {% if log.note %}
-            <p class="profile-note">“{{ log.note }}”</p>
+        {% if log.headline or log.description %}
+            <p class="profile-note">“{{ log.headline ?? log.description }}”</p>
         {% endif %}
         {% if log.sugarLevel or log.iceLevel or log.temperature %}
             <ul class="profile-chips" aria-label="Drink preferences">

@@ -82,12 +82,8 @@ final class DrinkLogType extends AbstractType
                 'placeholder' => 'Skip',
             ])
             ->add('photo', CatalogPhotoType::class)
-            ->add('headline', TextType::class, [
-                'mapped' => false,
-                'required' => false,
-                'constraints' => [new Assert\Length(max: 120)],
-            ])
-            ->add('note', TextareaType::class, ['label' => 'Tasting notes', 'required' => false]);
+            ->add('headline', TextType::class, ['required' => false])
+            ->add('description', TextareaType::class, ['label' => 'Tasting notes', 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

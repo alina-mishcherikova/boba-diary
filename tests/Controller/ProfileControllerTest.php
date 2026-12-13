@@ -208,7 +208,7 @@ final class ProfileControllerTest extends DatabaseWebTestCase
             'drink_log[temperature]' => '1',
             'drink_log[iceLevel]' => '4',
             'drink_log[headline]' => 'Lovely texture',
-            'drink_log[note]' => 'Chewy pearls.',
+            'drink_log[description]' => 'Chewy pearls.',
         ]);
         self::assertSame((string) $store->getId(), $form->getValues()['drink_log[store]']);
         self::assertSame((string) $menuItem->getId(), $form->getValues()['drink_log[menuItem]']);
@@ -217,8 +217,12 @@ final class ProfileControllerTest extends DatabaseWebTestCase
         $this->client->followRedirect();
         self::assertSelectorCount(6, '.tasting-entry');
         self::assertSelectorTextContains('.tasting-entry:first-child', '50% sugar · cold · extra ice');
-        self::assertSelectorTextContains('.tasting-entry:first-child .tasting-note', 'Lovely texture');
-        self::assertSelectorTextContains('.tasting-entry:first-child .tasting-note', 'Chewy pearls.');
+        self::assertSelectorTextSame('.tasting-entry:first-child .tasting-headline', 'Lovely texture');
+        self::assertSelectorTextSame('.tasting-entry:first-child .tasting-note', 'Chewy pearls.');
+
+        $log = $this->entityManager->getRepository(DrinkLog::class)->findOneBy(['headline' => 'Lovely texture']);
+        self::assertNotNull($log);
+        self::assertSame('Chewy pearls.', $log->getDescription());
     }
 
     public function testSignedInPagesShareNavigation(): void
@@ -278,7 +282,7 @@ final class ProfileControllerTest extends DatabaseWebTestCase
             ->setConsumedAt($date)
             ->setCreatedAt($date)
             ->setRating($rating)
-            ->setNote($note);
+            ->setDescription($note);
         $this->entityManager->persist($log);
 
         return $log;

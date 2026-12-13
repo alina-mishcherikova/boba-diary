@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\DrinkLogRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Enum\Temperature;
 use App\Enum\IceLevel;
 use App\Enum\SugarLevel;
@@ -30,8 +31,13 @@ class DrinkLog
     #[ORM\Column(type: Types::DECIMAL, precision: 2, scale: 1)]
     private ?string $rating = null;
 
+    #[ORM\Column(length: 120, nullable: true)]
+    #[Assert\Length(max: 120)]
+    private ?string $headline = null;
+
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    private ?string $note = null;
+    #[Assert\Length(max: 5000)]
+    private ?string $description = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $photo_name = null;
@@ -116,14 +122,26 @@ class DrinkLog
         return $this;
     }
 
-    public function getNote(): ?string
+    public function getHeadline(): ?string
     {
-        return $this->note;
+        return $this->headline;
     }
 
-    public function setNote(?string $note): static
+    public function setHeadline(?string $headline): static
     {
-        $this->note = $note;
+        $this->headline = $headline;
+
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
 
         return $this;
     }

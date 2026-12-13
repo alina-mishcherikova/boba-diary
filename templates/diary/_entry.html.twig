@@ -18,7 +18,8 @@
         {% if customizations %}
             <p class="tasting-customization">{{ customizations|join(' · ') }}</p>
         {% endif %}
-        {% if log.note %}<p class="tasting-note">{{ log.note|nl2br }}</p>{% endif %}
+        {% if log.headline %}<p class="tasting-headline">{{ log.headline }}</p>{% endif %}
+        {% if log.description %}<p class="tasting-note">{{ log.description }}</p>{% endif %}
     </div>
 
     <div class="tasting-score">
