@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use App\Controller\Admin\UserCrudController;
+use App\Controller\Admin\ReportCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -44,5 +45,7 @@ class DashboardController extends AbstractDashboardController
             'Bubble Teas',
             'fa fa-glass'
         );
+        yield MenuItem::section('Moderation');
+        yield MenuItem::linkTo(ReportCrudController::class, 'Reports', 'fa fa-flag');
     }
 }
