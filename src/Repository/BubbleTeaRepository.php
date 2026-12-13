@@ -20,7 +20,7 @@ class BubbleTeaRepository extends ServiceEntityRepository
     /** @return list<array{id: int, label: string}> */
     public function searchForExplore(string $query, User $user): array
     {
-        return $this->createQueryBuilder('drink')
+        $rows = $this->createQueryBuilder('drink')
             ->select('drink.id AS id', 'drink.name AS label')
             ->where('drink.inactivated_at IS NULL')
             ->andWhere('NOT EXISTS (SELECT report.id FROM App\\Entity\\Report report WHERE report.bubbleTea = drink AND report.author = :user)')
@@ -31,6 +31,11 @@ class BubbleTeaRepository extends ServiceEntityRepository
             ->setMaxResults(10)
             ->getQuery()
             ->getArrayResult();
+
+        return array_map(static fn (array $row): array => [
+            'id' => (int) $row['id'],
+            'label' => (string) $row['label'],
+        ], array_values($rows));
     }
 
     /** @return list<BubbleTea> */

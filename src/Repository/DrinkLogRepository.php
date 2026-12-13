@@ -65,9 +65,17 @@ class DrinkLogRepository extends ServiceEntityRepository
         return array_map('floatval', array_column($ratings, 'rating', 'drinkId'));
     }
 
+    /**
+     * @return list<array{
+     *     storeId: int,
+     *     rating: float,
+     *     total: int,
+     *     personal: int
+     * }>
+     */
     public function getDrinkRatingCounts(int $drinkId, int $userId): array
     {
-        return $this->createQueryBuilder('log')
+        $ratings = $this->createQueryBuilder('log')
             ->innerJoin(StoreBubbleTea::class, 'menu', 'ON', 'menu.id = log.store_bubble_tea_id')
             ->select(
                 'IDENTITY(menu.store_id) AS storeId',
@@ -81,6 +89,13 @@ class DrinkLogRepository extends ServiceEntityRepository
             ->groupBy('menu.store_id', 'log.rating')
             ->getQuery()
             ->getArrayResult();
+
+        return array_map(static fn (array $row): array => [
+            'storeId' => (int) $row['storeId'],
+            'rating' => (float) $row['rating'],
+            'total' => (int) $row['total'],
+            'personal' => (int) $row['personal'],
+        ], array_values($ratings));
     }
 
     private function forUser(int $userId): QueryBuilder

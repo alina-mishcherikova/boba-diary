@@ -13,6 +13,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/** @extends AbstractType<StoreBubbleTea> */
 final class StoreMenuItemType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

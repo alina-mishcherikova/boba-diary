@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
+/** @extends AbstractCrudController<Store> */
 class StoreCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string

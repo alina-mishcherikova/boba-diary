@@ -16,6 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 
+/** @extends AbstractCrudController<Report> */
 final class ReportCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string
@@ -62,12 +63,6 @@ final class ReportCrudController extends AbstractCrudController
 
     public function updateEntity(EntityManagerInterface $entityManager, object $entityInstance): void
     {
-        if (!$entityInstance instanceof Report) {
-            parent::updateEntity($entityManager, $entityInstance);
-
-            return;
-        }
-
         if (ReportStatus::Pending === $entityInstance->getStatus()) {
             $entityInstance->setReviewAt(null)->setReviewBy(null);
         } else {

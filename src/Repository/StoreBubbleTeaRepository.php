@@ -38,7 +38,7 @@ class StoreBubbleTeaRepository extends ServiceEntityRepository
     /** @return list<array{id: int, label: string}> */
     public function searchAvailableForDiary(string $query, int $storeId): array
     {
-        return $this->createQueryBuilder('item')
+        $rows = $this->createQueryBuilder('item')
             ->select('item.id AS id', 'tea.name AS label')
             ->join('item.store_id', 'store')
             ->join('item.bubbleTea', 'tea')
@@ -53,5 +53,10 @@ class StoreBubbleTeaRepository extends ServiceEntityRepository
             ->setMaxResults(10)
             ->getQuery()
             ->getArrayResult();
+
+        return array_map(static fn (array $row): array => [
+            'id' => (int) $row['id'],
+            'label' => (string) $row['label'],
+        ], array_values($rows));
     }
 }

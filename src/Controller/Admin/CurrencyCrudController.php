@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/** @extends AbstractCrudController<Currency> */
 class CurrencyCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string

@@ -31,9 +31,9 @@ class StoreRepository extends ServiceEntityRepository
         }
 
         return array_map(static fn (array $store): array => [
-            'id' => $store['id'],
+            'id' => (int) $store['id'],
             'label' => $store['name'].' · '.$store['city'],
-        ], $builder->getQuery()->getArrayResult());
+        ], array_values($builder->getQuery()->getArrayResult()));
     }
 
 //    /**

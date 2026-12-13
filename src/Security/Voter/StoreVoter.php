@@ -8,6 +8,7 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
+/** @extends Voter<string, Store> */
 final class StoreVoter extends Voter
 {
     public const MANAGE = 'STORE_MANAGE';

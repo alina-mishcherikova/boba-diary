@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\BubbleTea;
+use App\Entity\Store;
 use App\Repository\DrinkLogRepository;
 
 final class DrinkDetails
@@ -11,6 +12,18 @@ final class DrinkDetails
     {
     }
 
+    /**
+     * @return array{
+     *     rating: ?float,
+     *     tastings: int,
+     *     personal: int,
+     *     spread: array<int, int>,
+     *     stores: list<array{store: Store, currency: ?string, price: ?string, rating: ?float}>,
+     *     storeCount: int,
+     *     fromPrice: ?string,
+     *     fromCurrency: int|string|null
+     * }
+     */
     public function forDrink(BubbleTea $drink, int $userId): array
     {
         $spread = array_fill_keys([5, 4, 3, 2, 1], 0);
@@ -18,12 +31,12 @@ final class DrinkDetails
         $storeCounts = $storeSums = [];
 
         foreach ($this->logs->getDrinkRatingCounts($drink->getId(), $userId) as $row) {
-            $rating = (float) $row['rating'];
-            $count = (int) $row['total'];
+            $rating = $row['rating'];
+            $count = $row['total'];
             $storeId = $row['storeId'];
 
             $tastings += $count;
-            $personal += (int) $row['personal'];
+            $personal += $row['personal'];
             $ratingSum += $rating * $count;
             $spread[max(1, min(5, (int) round($rating)))] += $count;
             $storeCounts[$storeId] = ($storeCounts[$storeId] ?? 0) + $count;
@@ -44,7 +57,9 @@ final class DrinkDetails
                 'store' => $store,
                 'currency' => $currency,
                 'price' => $price,
-                'rating' => isset($storeCounts[$storeId]) ? $storeSums[$storeId] / $storeCounts[$storeId] : null,
+                'rating' => isset($storeSums[$storeId], $storeCounts[$storeId])
+                    ? $storeSums[$storeId] / $storeCounts[$storeId]
+                    : null,
             ];
 
             if (null !== $currency && null !== $price) {

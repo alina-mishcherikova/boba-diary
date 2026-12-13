@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
+/** @extends AbstractCrudController<BubbleTea> */
 class BubbleTeaCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string
