@@ -64,7 +64,7 @@ final class ExploreController extends AbstractController
         return $this->json($drinks->searchForExplore($query, $user));
     }
 
-    #[Route('/explore/{tab}', name: 'app_explore', defaults: ['tab' => 'stores'], requirements: ['tab' => 'stores|drinks'], methods: ['GET'])]
+    #[Route('/explore/{tab}', name: 'app_explore', requirements: ['tab' => 'stores|drinks'], defaults: ['tab' => 'stores'], methods: ['GET'])]
     public function index(string $tab, StoreRepository $stores, BubbleTeaRepository $drinks, #[CurrentUser] User $user): Response
     {
         $active = ['inactivated_at' => null];
@@ -82,7 +82,7 @@ final class ExploreController extends AbstractController
     #[Route('/explore/drinks/{id}', name: 'app_explore_drink', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function drink(Request $request, BubbleTea $drink, DrinkDetails $details, #[CurrentUser] User $user): Response
     {
-        if (null !== $drink->getInactivatedAt()) {
+        if ($drink->getInactivatedAt() instanceof \DateTimeImmutable) {
             throw $this->createNotFoundException();
         }
 
@@ -110,7 +110,7 @@ final class ExploreController extends AbstractController
     #[Route('/explore/stores/{id}', name: 'app_explore_store', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function store(Store $store, DrinkLogRepository $logs): Response
     {
-        if (null !== $store->getInactivatedAt()) {
+        if ($store->getInactivatedAt() instanceof \DateTimeImmutable) {
             throw $this->createNotFoundException();
         }
 
@@ -120,14 +120,14 @@ final class ExploreController extends AbstractController
             'reportForm' => $this->createForm(ReportType::class, new Report())->createView(),
             'form' => $this->createForm(
                 StoreMenuItemType::class,
-                (new StoreBubbleTea())->setStoreId($store)->setIsAvailable(true),
+                new StoreBubbleTea()->setStoreId($store)->setIsAvailable(true),
                 ['include_availability' => false],
             ),
         ]);
     }
 
     #[Route('/explore/drinks/{id}/report', name: 'app_explore_drink_report', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function reportDrink(Request $request, BubbleTea $drink, ReportRepository $reports, EntityManagerInterface $em): Response
+    public function reportDrink(Request $request, BubbleTea $drink, ReportRepository $reports, EntityManagerInterface $em): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -137,14 +137,14 @@ final class ExploreController extends AbstractController
         if ($reports->existsForAuthorAndBubbleTea($user, $drink)) {
             $this->addFlash('warning', 'You have already reported this drink.');
         } else {
-            $this->submitReport($request, $em, (new Report())->setAuthor($user)->setBubbleTea($drink));
+            $this->submitReport($request, $em, new Report()->setAuthor($user)->setBubbleTea($drink));
         }
 
         return $this->redirectToRoute('app_explore_drink', ['id' => $drink->getId()]);
     }
 
     #[Route('/explore/stores/{id}/report', name: 'app_explore_store_report', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function reportStore(Request $request, Store $store, ReportRepository $reports, EntityManagerInterface $em): Response
+    public function reportStore(Request $request, Store $store, ReportRepository $reports, EntityManagerInterface $em): \Symfony\Component\HttpFoundation\RedirectResponse
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -154,7 +154,7 @@ final class ExploreController extends AbstractController
         if ($reports->existsForAuthorAndStore($user, $store)) {
             $this->addFlash('warning', 'You have already reported this store.');
         } else {
-            $this->submitReport($request, $em, (new Report())->setAuthor($user)->setStore($store));
+            $this->submitReport($request, $em, new Report()->setAuthor($user)->setStore($store));
         }
 
         return $this->redirectToRoute('app_explore_store', ['id' => $store->getId()]);

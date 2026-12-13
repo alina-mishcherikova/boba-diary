@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class CurrencyApiTest extends DatabaseWebTestCase
 {
-    private const COLLECTION = '/api/currencies';
+    private const string COLLECTION = '/api/currencies';
 
     private string $databasePath;
     private ?string $previousEnv;
@@ -24,12 +24,12 @@ final class CurrencyApiTest extends DatabaseWebTestCase
         $this->previousServer = $_SERVER['DATABASE_URL'] ?? null;
         $this->databasePath = tempnam(sys_get_temp_dir(), 'currency-api-');
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
-        $this->client = static::createClient();
+        $this->client = self::createClient();
 
-        $entityManager = static::getEntityManager();
-        (new SchemaTool($entityManager))->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+        $entityManager = self::getEntityManager();
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
 
-        $currency = (new Currency())->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
+        $currency = new Currency()->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
         $entityManager->persist($currency);
         $entityManager->flush();
         $this->currencyId = $currency->getId();
@@ -120,14 +120,14 @@ final class CurrencyApiTest extends DatabaseWebTestCase
 
     private function assertOriginalCurrencyIsUnchanged(): void
     {
-        $repository = static::getEntityManager()->getRepository(Currency::class);
+        $repository = self::getEntityManager()->getRepository(Currency::class);
         self::assertSame(1, $repository->count([]));
         self::assertSame('EUR', $repository->find($this->currencyId)?->getCode());
     }
 
     private function logInAs(string $role): void
     {
-        $user = (new User())
+        $user = new User()
             ->setEmail('currency-api@example.com')
             ->setUsername('currency-api')
             ->setName('Currency API user')
@@ -135,7 +135,7 @@ final class CurrencyApiTest extends DatabaseWebTestCase
             ->setRoles([$role])
             ->setCreatedAt(new \DateTimeImmutable())
             ->setCguValidatedAt(new \DateTimeImmutable());
-        $entityManager = static::getEntityManager();
+        $entityManager = self::getEntityManager();
         $entityManager->persist($user);
         $entityManager->flush();
         $this->client->loginUser($user);

@@ -28,15 +28,15 @@ final class StoreMenuSuggestionController extends AbstractController
         DrinkLogRepository $logs,
         EntityManagerInterface $entityManager,
     ): Response {
-        if (null !== $store->getInactivatedAt()) {
+        if ($store->getInactivatedAt() instanceof \DateTimeImmutable) {
             throw $this->createNotFoundException();
         }
 
-        $item = (new StoreBubbleTea())->setStoreId($store)->setIsAvailable(true);
+        $item = new StoreBubbleTea()->setStoreId($store)->setIsAvailable(true);
         $form = $this->createForm(StoreMenuItemType::class, $item, ['include_availability' => false]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && null === $store->getCurrency()) {
+        if ($form->isSubmitted() && !$store->getCurrency() instanceof \App\Entity\Currency) {
             $form->addError(new FormError('This store has no currency set, so a menu item cannot be added yet.'));
         }
 

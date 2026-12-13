@@ -27,12 +27,12 @@ final class ReportControllerTest extends DatabaseWebTestCase
         $this->previousServer = $_SERVER['DATABASE_URL'] ?? null;
         $this->databasePath = tempnam(sys_get_temp_dir(), 'report-test-');
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
-        $this->client = static::createClient();
-        $this->entityManager = static::getEntityManager();
-        (new SchemaTool($this->entityManager))->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
+        $this->client = self::createClient();
+        $this->entityManager = self::getEntityManager();
+        new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
 
         $now = new \DateTimeImmutable();
-        $this->user = (new User())
+        $this->user = new User()
             ->setEmail('reporter@example.com')
             ->setRoles(['ROLE_USER'])
             ->setPassword('unused-in-this-test')
@@ -60,7 +60,7 @@ final class ReportControllerTest extends DatabaseWebTestCase
 
     public function testReportDrinkShowsConfirmationAndRejectsDuplicate(): void
     {
-        $drink = (new BubbleTea())
+        $drink = new BubbleTea()
             ->setName('Taro milk tea')
             ->setCreatedBy($this->user)
             ->setCreatedAt(new \DateTimeImmutable());
@@ -89,7 +89,7 @@ final class ReportControllerTest extends DatabaseWebTestCase
 
     public function testReportStoreShowsConfirmationAndRejectsDuplicate(): void
     {
-        $store = (new Store())
+        $store = new Store()
             ->setName('Tea shop')
             ->setAddress('10 Rue de Paris')
             ->setCity('Paris')
@@ -116,7 +116,7 @@ final class ReportControllerTest extends DatabaseWebTestCase
 
     public function testReportWithoutReasonShowsWarning(): void
     {
-        $drink = (new BubbleTea())
+        $drink = new BubbleTea()
             ->setName('Jasmine tea')
             ->setCreatedBy($this->user)
             ->setCreatedAt(new \DateTimeImmutable());

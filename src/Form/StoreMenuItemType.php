@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\BubbleTea;
@@ -23,7 +25,7 @@ final class StoreMenuItemType extends AbstractType
                 'class' => BubbleTea::class,
                 'choice_label' => 'name',
                 'placeholder' => 'Choose a drink',
-                'query_builder' => static fn (EntityRepository $repository) => $repository->createQueryBuilder('drink')
+                'query_builder' => static fn (EntityRepository $repository): \Doctrine\ORM\QueryBuilder => $repository->createQueryBuilder('drink')
                     ->where('drink.inactivated_at IS NULL')
                     ->orderBy('drink.name', 'ASC'),
                 'constraints' => [new Assert\NotNull()],

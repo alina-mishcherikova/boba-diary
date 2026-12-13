@@ -17,13 +17,13 @@ final class AdminCrudControllerTest extends DatabaseWebTestCase
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$databasePath;
 
         try {
-            $client = static::createClient();
-            $entityManager = static::getEntityManager();
+            $client = self::createClient();
+            $entityManager = self::getEntityManager();
             $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
-            (new SchemaTool($entityManager))->createSchema($metadata);
+            new SchemaTool($entityManager)->createSchema($metadata);
 
             $now = new \DateTimeImmutable();
-            $user = (new User())
+            $user = new User()
                 ->setEmail('creator@example.com')
                 ->setRoles(['ROLE_ADMIN'])
                 ->setPassword('unused-in-this-test')
@@ -33,7 +33,7 @@ final class AdminCrudControllerTest extends DatabaseWebTestCase
                 ->setCguValidatedAt($now);
             $entityManager->persist($user);
             $entityManager->flush();
-            $store = (new Store())
+            $store = new Store()
                 ->setName('Admin tea shop')
                 ->setAddress('10 Rue de Paris')
                 ->setCity('Paris')
@@ -77,14 +77,14 @@ final class AdminCrudControllerTest extends DatabaseWebTestCase
                 'Currency[is_active]' => false,
             ]));
             self::assertResponseRedirects('http://localhost/admin/currency');
-            $currency = static::getEntityManager()
+            $currency = self::getEntityManager()
                 ->getRepository(Currency::class)->findOneBy(['code' => 'USD']);
             self::assertNotNull($currency);
             self::assertSame('US Dollar', $currency->getName());
             self::assertSame('$', $currency->getSymbol());
             self::assertFalse($currency->isActive());
         } finally {
-            static::ensureKernelShutdown();
+            self::ensureKernelShutdown();
             if (null === $previousEnv) {
                 unset($_ENV['DATABASE_URL']);
             } else {

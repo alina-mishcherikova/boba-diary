@@ -25,9 +25,9 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         $this->previousServer = $_SERVER['DATABASE_URL'] ?? null;
         $this->databasePath = tempnam(sys_get_temp_dir(), 'owner-flow-');
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
-        $this->client = static::createClient();
-        $this->entityManager = static::getEntityManager();
-        (new SchemaTool($this->entityManager))->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
+        $this->client = self::createClient();
+        $this->entityManager = self::getEntityManager();
+        new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
     protected function tearDown(): void
@@ -56,7 +56,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         ]);
         $this->client->submit($form);
         self::assertResponseRedirects('/profile');
-        $user = static::getEntityManager()->getRepository(User::class)->findOneBy(['email' => 'new@example.com']);
+        $user = self::getEntityManager()->getRepository(User::class)->findOneBy(['email' => 'new@example.com']);
         self::assertNotNull($user);
         self::assertContains('ROLE_USER', $user->getRoles());
         self::assertNotContains('ROLE_OWNER', $user->getRoles());
@@ -79,7 +79,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
             'registration_form[agreeTerms]' => false,
         ]));
         self::assertSelectorTextContains('form', 'You should agree to our terms.');
-        self::assertNull(static::getEntityManager()->getRepository(User::class)
+        self::assertNull(self::getEntityManager()->getRepository(User::class)
             ->findOneBy(['email' => 'rejected@example.com']));
         $this->client->request('GET', '/profile');
         self::assertResponseRedirects('/login');
@@ -91,8 +91,8 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         $other = $this->user('other@example.com', ['ROLE_OWNER']);
         $ownStore = $this->store('Own location', $owner);
         $otherStore = $this->store('Other location', $other);
-        $drink = (new BubbleTea())->setName('Matcha Latte')->setCreatedBy($other)->setCreatedAt(new \DateTimeImmutable());
-        $currency = (new Currency())->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
+        $drink = new BubbleTea()->setName('Matcha Latte')->setCreatedBy($other)->setCreatedAt(new \DateTimeImmutable());
+        $currency = new Currency()->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
         $this->entityManager->persist($drink);
         $this->entityManager->persist($currency);
         $ownStore->setCurrency($currency);
@@ -121,7 +121,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
             'store_menu_item[price]' => '-1.00',
         ]));
         self::assertSelectorTextContains('form', 'This value should be either positive or zero.');
-        self::assertSame(0, static::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]));
+        self::assertSame(0, self::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]));
 
         $this->client->submit($crawler->selectButton('Add to menu')->form([
             'store_menu_item[bubbleTea]' => (string) $drinkId,
@@ -140,7 +140,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
             'store_menu_item[price]' => '7.00',
         ]));
         self::assertSelectorTextContains('form', 'This drink is already on this menu.');
-        $manager = static::getEntityManager();
+        $manager = self::getEntityManager();
         $item = $manager->getRepository(StoreBubbleTea::class)->findOneBy([]);
         self::assertSame(1, $manager->getRepository(StoreBubbleTea::class)->count([]));
         self::assertSame($ownId, $item->getStoreId()->getId());
@@ -160,9 +160,9 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         $owner = $this->user('api-owner@example.com', ['ROLE_OWNER']);
         $store = $this->store('Tea shop', $owner);
         $now = new \DateTimeImmutable();
-        $drink = (new BubbleTea())->setName('Matcha')->setCreatedBy($owner)->setCreatedAt($now);
-        $currency = (new Currency())->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
-        $item = (new StoreBubbleTea())->setStoreId($store)->setBubbleTea($drink)
+        $drink = new BubbleTea()->setName('Matcha')->setCreatedBy($owner)->setCreatedAt($now);
+        $currency = new Currency()->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
+        $item = new StoreBubbleTea()->setStoreId($store)->setBubbleTea($drink)
             ->setPrice('6.50')->setIsAvailable(true)->setCreatedAt($now);
         $store->setCurrency($currency);
         $this->entityManager->persist($drink);
@@ -202,7 +202,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         $other = $this->user('other@example.com', ['ROLE_OWNER']);
         $store = $this->store('Currency location', $owner);
         $otherStore = $this->store('Other location', $other);
-        $currency = (new Currency())->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
+        $currency = new Currency()->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
         $this->entityManager->persist($currency);
         $this->entityManager->flush();
         $storeId = $store->getId();
@@ -214,7 +214,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         self::assertSelectorTextContains('main', 'Choose a currency for this location before adding drinks.');
         self::assertSelectorNotExists('button[type="submit"]');
         $this->client->request('POST', '/my-locations/'.$storeId.'/menu');
-        self::assertSame(0, static::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]));
+        self::assertSame(0, self::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]));
 
         $this->client->request('GET', '/my-locations/'.$otherId.'/edit');
         self::assertResponseStatusCodeSame(403);
@@ -232,7 +232,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         self::assertSelectorTextContains('main', 'Currency: EUR');
         self::assertSelectorExists('button[type="submit"]');
         self::assertSelectorNotExists('[name="store_menu_item[currency]"]');
-        $saved = static::getEntityManager()->find(Store::class, $storeId);
+        $saved = self::getEntityManager()->find(Store::class, $storeId);
         self::assertSame('EUR', $saved->getCurrency()->getCode());
     }
 
@@ -247,7 +247,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
     /** @param list<string> $roles */
     private function user(string $email, array $roles): User
     {
-        $user = (new User())->setEmail($email)->setUsername($email)->setName($email)
+        $user = new User()->setEmail($email)->setUsername($email)->setName($email)
             ->setPassword('unused')->setRoles($roles)
             ->setCreatedAt(new \DateTimeImmutable())->setCguValidatedAt(new \DateTimeImmutable());
         $this->entityManager->persist($user);
@@ -258,7 +258,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
 
     private function store(string $name, User $owner): Store
     {
-        $store = (new Store())->setName($name)->setAddress('10 Rue de Paris')->setCity('Paris')
+        $store = new Store()->setName($name)->setAddress('10 Rue de Paris')->setCity('Paris')
             ->setCountry('France')->setPostalCode('75001')->setCreatedBy($owner)->setCreatedAt(new \DateTimeImmutable());
         $this->entityManager->persist($store);
         $this->entityManager->flush();

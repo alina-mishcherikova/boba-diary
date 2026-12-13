@@ -26,20 +26,20 @@ final class StoreMenuSuggestionControllerTest extends DatabaseWebTestCase
         $this->previousServer = $_SERVER['DATABASE_URL'] ?? null;
         $this->databasePath = tempnam(sys_get_temp_dir(), 'store-menu-suggestion-');
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
-        $this->client = static::createClient();
-        $entityManager = static::getEntityManager();
-        (new SchemaTool($entityManager))->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+        $this->client = self::createClient();
+        $entityManager = self::getEntityManager();
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
 
         $now = new \DateTimeImmutable();
-        $user = (new User())
+        $user = new User()
             ->setEmail('menu-suggestion@example.com')
             ->setUsername('menu-suggestion')
             ->setName('Menu contributor')
             ->setPassword('unused-in-this-test')
             ->setCreatedAt($now)
             ->setCguValidatedAt($now);
-        $currency = (new Currency())->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
-        $store = (new Store())
+        $currency = new Currency()->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
+        $store = new Store()
             ->setName('Tea shop')
             ->setAddress('10 Rue de Paris')
             ->setCity('Paris')
@@ -48,7 +48,7 @@ final class StoreMenuSuggestionControllerTest extends DatabaseWebTestCase
             ->setCreatedBy($user)
             ->setCreatedAt($now)
             ->setCurrency($currency);
-        $drink = (new BubbleTea())->setName('Taro milk tea')->setCreatedBy($user)->setCreatedAt($now);
+        $drink = new BubbleTea()->setName('Taro milk tea')->setCreatedBy($user)->setCreatedAt($now);
 
         foreach ([$user, $currency, $store, $drink] as $entity) {
             $entityManager->persist($entity);
@@ -87,7 +87,7 @@ final class StoreMenuSuggestionControllerTest extends DatabaseWebTestCase
     public function testStoreThatLostItsCurrencyRejectsAnOpenMenuForm(): void
     {
         $form = $this->menuForm();
-        $entityManager = static::getEntityManager();
+        $entityManager = self::getEntityManager();
         $store = $entityManager->find(Store::class, $this->storeId);
         self::assertNotNull($store);
         $store->setCurrency(null);
@@ -114,6 +114,6 @@ final class StoreMenuSuggestionControllerTest extends DatabaseWebTestCase
 
     private function menuItemCount(): int
     {
-        return static::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]);
+        return self::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]);
     }
 }

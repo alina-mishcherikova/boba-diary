@@ -62,7 +62,7 @@ class DrinkLogRepository extends ServiceEntityRepository
             ->getQuery()
             ->getArrayResult();
 
-        return array_map('floatval', array_column($ratings, 'rating', 'drinkId'));
+        return array_map(floatval(...), array_column($ratings, 'rating', 'drinkId'));
     }
 
     /**

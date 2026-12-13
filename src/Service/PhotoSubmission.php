@@ -12,8 +12,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 final class PhotoSubmission
 {
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        #[Autowire('%kernel.project_dir%/public')] private string $publicDirectory,
+        private readonly EntityManagerInterface $entityManager,
+        #[Autowire('%kernel.project_dir%/public')] private readonly string $publicDirectory,
     ) {
     }
 
@@ -21,7 +21,7 @@ final class PhotoSubmission
     {
         $file = null;
         try {
-            if (null !== $photo) {
+            if ($photo instanceof \Symfony\Component\HttpFoundation\File\UploadedFile) {
                 $name = bin2hex(random_bytes(16)).'.'.$photo->guessExtension();
                 $directory = $entry instanceof DrinkLog ? '/uploads/diary' : '/uploads/catalog';
                 $file = $photo->move($this->publicDirectory.$directory, $name);
@@ -36,7 +36,7 @@ final class PhotoSubmission
             $this->entityManager->persist($entry);
             $this->entityManager->flush();
         } catch (\Throwable $error) {
-            if (null !== $file) {
+            if ($file instanceof \Symfony\Component\HttpFoundation\File\File) {
                 @unlink($file->getPathname());
             }
 

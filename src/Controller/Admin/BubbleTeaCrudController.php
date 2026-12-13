@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\BubbleTea;
@@ -27,7 +29,7 @@ class BubbleTeaCrudController extends AbstractCrudController
         throw $this->createAccessDeniedException('Please log in.');
     }
 
-        return (new BubbleTea())
+        return new BubbleTea()
             ->setCreatedAt(new \DateTimeImmutable())
             ->setCreatedBy($user);
     }

@@ -31,7 +31,7 @@ final class LocationController extends AbstractController
         ]);
     }
 
-    #[Route('/my-locations/{id}/edit', name: 'app_location_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[Route('/my-locations/{id}/edit', name: 'app_location_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted(StoreVoter::MANAGE, subject: 'store')]
     public function edit(Store $store, Request $request, PhotoSubmission $submission): Response
     {
@@ -50,15 +50,15 @@ final class LocationController extends AbstractController
         ]);
     }
 
-    #[Route('/my-locations/{id}/menu', name: 'app_location_menu', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[Route('/my-locations/{id}/menu', name: 'app_location_menu', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted(StoreVoter::MANAGE, subject: 'store')]
     public function menu(Store $store, Request $request, StoreBubbleTeaRepository $items, EntityManagerInterface $entityManager): Response
     {
-        $item = (new StoreBubbleTea())->setStoreId($store)->setIsAvailable(true);
+        $item = new StoreBubbleTea()->setStoreId($store)->setIsAvailable(true);
         $form = $this->createForm(StoreMenuItemType::class, $item);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && null === $store->getCurrency()) {
+        if ($form->isSubmitted() && !$store->getCurrency() instanceof \App\Entity\Currency) {
             $form->addError(new FormError('Choose a currency for this location before adding drinks.'));
         }
 

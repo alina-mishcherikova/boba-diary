@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Controller;
 
 use App\Entity\User;
@@ -9,7 +11,7 @@ final class HomeControllerTest extends DatabaseWebTestCase
 {
     public function testIndex(): void
     {
-        $client = static::createClient();
+        $client = self::createClient();
         $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
@@ -30,9 +32,9 @@ final class HomeControllerTest extends DatabaseWebTestCase
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$databasePath;
 
         try {
-            $client = static::createClient();
-            $entityManager = static::getEntityManager();
-            (new SchemaTool($entityManager))->createSchema([$entityManager->getClassMetadata(User::class)]);
+            $client = self::createClient();
+            $entityManager = self::getEntityManager();
+            new SchemaTool($entityManager)->createSchema([$entityManager->getClassMetadata(User::class)]);
 
             $client->request('GET', '/');
             $crawler = $client->clickLink('Create your free account');

@@ -28,7 +28,7 @@ class StoreCrudController extends AbstractCrudController
         throw $this->createAccessDeniedException('Please log in.');
     }
 
-        return (new Store())
+        return new Store()
             ->setCreatedAt(new \DateTimeImmutable())
             ->setCreatedBy($user);
     }

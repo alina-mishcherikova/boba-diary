@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\User;
@@ -22,7 +24,7 @@ class UserCrudController extends AbstractCrudController
 
     public function createEntity(string $entityFqcn): User
     {
-        return (new User())
+        return new User()
             ->setCreatedAt(new \DateTimeImmutable())
             ->setRoles(['ROLE_USER']);
     }

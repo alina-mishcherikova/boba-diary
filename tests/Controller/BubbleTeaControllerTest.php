@@ -16,13 +16,13 @@ final class BubbleTeaControllerTest extends DatabaseWebTestCase
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$databasePath;
 
         try {
-            $client = static::createClient();
-            $entityManager = static::getEntityManager();
+            $client = self::createClient();
+            $entityManager = self::getEntityManager();
             $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
-            (new SchemaTool($entityManager))->createSchema($metadata);
+            new SchemaTool($entityManager)->createSchema($metadata);
 
             $now = new \DateTimeImmutable();
-            $user = (new User())
+            $user = new User()
                 ->setEmail('creator@example.com')
                 ->setPassword('unused-in-this-test')
                 ->setUsername('creator')
@@ -59,7 +59,7 @@ final class BubbleTeaControllerTest extends DatabaseWebTestCase
             $client->submit($form);
 
             self::assertResponseRedirects('/explore/drinks');
-            $saved = static::getEntityManager()
+            $saved = self::getEntityManager()
                 ->getRepository(BubbleTea::class)->findOneBy(['name' => 'Jasmine milk tea']);
             self::assertNotNull($saved);
             self::assertSame('With tapioca pearls', $saved->getDescription());
@@ -74,7 +74,7 @@ final class BubbleTeaControllerTest extends DatabaseWebTestCase
             self::assertResponseIsSuccessful();
             self::assertSelectorTextContains('.explore-card', 'Jasmine milk tea');
         } finally {
-            static::ensureKernelShutdown();
+            self::ensureKernelShutdown();
             if (null === $previousEnv) {
                 unset($_ENV['DATABASE_URL']);
             } else {

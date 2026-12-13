@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Currency;
@@ -19,7 +21,7 @@ class CurrencyCrudController extends AbstractCrudController
 
     public function createEntity(string $entityFqcn): Currency
     {
-        return (new Currency())->setIsActive(true);
+        return new Currency()->setIsActive(true);
     }
 
     public function configureFields(string $pageName): iterable

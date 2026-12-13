@@ -22,13 +22,13 @@ final class StoreControllerTest extends DatabaseWebTestCase
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$databasePath;
 
         try {
-            $client = static::createClient();
-            $entityManager = static::getEntityManager();
+            $client = self::createClient();
+            $entityManager = self::getEntityManager();
             $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
-            (new SchemaTool($entityManager))->createSchema($metadata);
+            new SchemaTool($entityManager)->createSchema($metadata);
 
             $now = new \DateTimeImmutable();
-            $user = (new User())
+            $user = new User()
                 ->setEmail('creator@example.com')
                 ->setRoles(['ROLE_OWNER'])
                 ->setPassword('unused-in-this-test')
@@ -36,7 +36,7 @@ final class StoreControllerTest extends DatabaseWebTestCase
                 ->setName('Creator')
                 ->setCreatedAt($now)
                 ->setCguValidatedAt($now);
-            $currency = (new Currency())->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
+            $currency = new Currency()->setCode('EUR')->setName('Euro')->setSymbol('€')->setIsActive(true);
             $entityManager->persist($currency);
             $entityManager->persist($user);
             $entityManager->flush();
@@ -64,7 +64,7 @@ final class StoreControllerTest extends DatabaseWebTestCase
             ]));
 
             self::assertResponseRedirects('/explore');
-            $saved = static::getEntityManager()
+            $saved = self::getEntityManager()
                 ->getRepository(Store::class)->findOneBy(['name' => 'Tea shop']);
             self::assertNotNull($saved);
             self::assertSame('Paris', $saved->getCity());
@@ -82,7 +82,7 @@ final class StoreControllerTest extends DatabaseWebTestCase
             self::assertSelectorExists('.bubble-tea-form input[type="file"]');
             self::assertSelectorNotExists('.bubble-tea-form input[type="search"], .bubble-tea-form [data-catalog-listings]');
             $token = $drinkForm->filter('input[name="bubble_tea[_token]"]')->attr('value');
-            $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+            $projectDir = self::getContainer()->getParameter('kernel.project_dir');
             self::assertIsString($projectDir);
             $publicPath = $projectDir.'/public';
             copy($publicPath.'/images/home/taro-milk-tea.png', $photoPath);
@@ -95,7 +95,7 @@ final class StoreControllerTest extends DatabaseWebTestCase
             ], ['bubble_tea' => ['photo' => new UploadedFile($photoPath, 'drink.png', 'image/png', null, true)]]);
             self::assertResponseRedirects('/explore/drinks');
 
-            $drink = static::getEntityManager()
+            $drink = self::getEntityManager()
                 ->getRepository(BubbleTea::class)->findOneBy(['name' => 'Jasmine tea']);
             self::assertNotNull($drink);
             self::assertMatchesRegularExpression('/^[a-f0-9]{32}\\.png$/', $drink->getImageName() ?? '');
@@ -115,14 +115,14 @@ final class StoreControllerTest extends DatabaseWebTestCase
             $catalog = $client->request('GET', '/explore');
             $client->click($catalog->selectLink('Tea shop')->link());
             self::assertSelectorTextContains('.explore-menu', 'No drinks on this menu yet.');
-            self::assertSame(0, static::getEntityManager()
+            self::assertSame(0, self::getEntityManager()
                 ->getRepository(StoreBubbleTea::class)->count());
             $catalog = $client->request('GET', '/explore');
             self::assertSelectorExists('.explore-heading a.btn-primary[href="/store"]');
             $client->click($catalog->selectLink('Add a store')->link());
             self::assertSelectorTextContains('.store-form h1', 'Add a new store');
         } finally {
-            static::ensureKernelShutdown();
+            self::ensureKernelShutdown();
             if (null === $previousEnv) {
                 unset($_ENV['DATABASE_URL']);
             } else {

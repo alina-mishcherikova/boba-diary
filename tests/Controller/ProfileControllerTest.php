@@ -29,9 +29,9 @@ final class ProfileControllerTest extends DatabaseWebTestCase
         $this->previousServer = $_SERVER['DATABASE_URL'] ?? null;
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
 
-        $this->client = static::createClient();
-        $this->entityManager = static::getEntityManager();
-        (new SchemaTool($this->entityManager))->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
+        $this->client = self::createClient();
+        $this->entityManager = self::getEntityManager();
+        new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
     protected function tearDown(): void
@@ -90,16 +90,16 @@ final class ProfileControllerTest extends DatabaseWebTestCase
         $now = new \DateTimeImmutable();
         $user = $this->createUser('mira')->setRoles(['ROLE_OWNER']);
         $other = $this->createUser('other');
-        $tea = (new BubbleTea())
+        $tea = new BubbleTea()
             ->setName('Matcha Pearl Latte')
             ->setImageUrl('/images/home/matcha-pearl-latte.png')
             ->setCreatedAt($now)
             ->setCreatedBy($user);
-        $otherTea = (new BubbleTea())
+        $otherTea = new BubbleTea()
             ->setName('Another user’s drink')
             ->setCreatedAt($now)
             ->setCreatedBy($other);
-        $store = (new Store())
+        $store = new Store()
             ->setName('Tea Lab')
             ->setAddress('42 Main Street')
             ->setCity('Brooklyn')
@@ -107,7 +107,7 @@ final class ProfileControllerTest extends DatabaseWebTestCase
             ->setPostalCode('11201')
             ->setCreatedAt($now)
             ->setCreatedBy($user);
-        $menuItem = (new StoreBubbleTea())
+        $menuItem = new StoreBubbleTea()
             ->setStoreId($store)
             ->setBubbleTea($tea)
             ->setPrice('5.00')
@@ -258,7 +258,7 @@ final class ProfileControllerTest extends DatabaseWebTestCase
     private function createUser(string $username): User
     {
         $now = new \DateTimeImmutable();
-        $user = (new User())
+        $user = new User()
             ->setEmail($username.'@example.com')
             ->setUsername($username)
             ->setName(ucfirst($username))
@@ -272,7 +272,7 @@ final class ProfileControllerTest extends DatabaseWebTestCase
 
     private function addLog(User $user, StoreBubbleTea $menuItem, \DateTimeImmutable $date, string $rating, string $note): DrinkLog
     {
-        $log = (new DrinkLog())
+        $log = new DrinkLog()
             ->setUserId($user->getId())
             ->setStoreBubbleTeaId($menuItem->getId())
             ->setConsumedAt($date)
