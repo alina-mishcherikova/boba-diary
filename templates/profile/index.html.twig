@@ -43,13 +43,28 @@
             <section class="profile-added" aria-labelledby="added-title">
                 <div class="profile-section-heading">
                     <h2 id="added-title">Drinks you added</h2>
-                    <span class="profile-label profile-muted">{{ bubbleTeas|length }} {{ bubbleTeas|length == 1 ? 'suggestion' : 'suggestions' }}</span>
+                    <span class="profile-label profile-muted">{{ addedTotal }} {{ addedTotal == 1 ? 'suggestion' : 'suggestions' }}</span>
                 </div>
                 <ul class="profile-added-list">
                     {% for bubbleTea in bubbleTeas %}
                         {% include 'profile/_added_card.html.twig' with { bubbleTea: bubbleTea } only %}
                     {% endfor %}
                 </ul>
+                {% if addedPages > 1 %}
+                    <nav class="profile-added-pagination" aria-label="Drinks you added pagination">
+                        {% if addedPage > 1 %}
+                            <a class="btn btn-ghost" rel="prev" aria-label="Previous page" href="{{ path('app_profile', {addedPage: addedPage - 1, _fragment: 'added-title'}) }}">
+                                {{ ux_icon('tabler:chevron-left', {width: 20, height: 20, 'aria-hidden': 'true'}) }}
+                            </a>
+                        {% endif %}
+                        <span class="profile-label">Page {{ addedPage }} of {{ addedPages }}</span>
+                        {% if addedPage < addedPages %}
+                            <a class="btn btn-ghost" rel="next" aria-label="Next page" href="{{ path('app_profile', {addedPage: addedPage + 1, _fragment: 'added-title'}) }}">
+                                {{ ux_icon('tabler:chevron-right', {width: 20, height: 20, 'aria-hidden': 'true'}) }}
+                            </a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
             </section>
         {% endif %}
     </main>

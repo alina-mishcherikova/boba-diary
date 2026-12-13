@@ -259,6 +259,53 @@ final class ProfileControllerTest extends DatabaseWebTestCase
         }
     }
 
+    public function testAddedDrinksArePaginatedAndBelongToTheSignedInUser(): void
+    {
+        $user = $this->createUser('mira');
+        $other = $this->createUser('other');
+        $now = new \DateTimeImmutable();
+        for ($number = 1; $number <= 11; ++$number) {
+            $drink = new BubbleTea()->setName('Tea '.$number)->setCreatedBy($user)->setCreatedAt($now);
+            $this->entityManager->persist($drink);
+        }
+        $this->entityManager->persist(
+            new BubbleTea()->setName('Private contribution')->setCreatedBy($other)->setCreatedAt($now),
+        );
+        $this->entityManager->flush();
+        $this->client->loginUser($user);
+
+        $page = $this->client->request('GET', '/profile');
+        self::assertResponseIsSuccessful();
+        self::assertSame(['Tea 11', 'Tea 10', 'Tea 9', 'Tea 8', 'Tea 7'], $page->filter('.profile-added-row h3')->each(static fn ($node) => $node->text()));
+        self::assertSelectorTextContains('.profile-added .profile-section-heading', '11 suggestions');
+        self::assertSelectorNotExists('.profile-added-pagination [rel="prev"]');
+        self::assertSelectorTextContains('.profile-added-pagination', 'Page 1 of 3');
+
+        $page = $this->client->click($this->client->getCrawler()->filter('.profile-added-pagination [rel="next"]')->link());
+        self::assertResponseIsSuccessful();
+        self::assertSame(['Tea 6', 'Tea 5', 'Tea 4', 'Tea 3', 'Tea 2'], $page->filter('.profile-added-row h3')->each(static fn ($node) => $node->text()));
+        self::assertSelectorExists('.profile-added-pagination [rel="prev"]');
+
+        $this->client->click($this->client->getCrawler()->filter('.profile-added-pagination [rel="next"]')->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(1, '.profile-added-row');
+        self::assertSelectorTextContains('.profile-added-row', 'Tea 1');
+        self::assertSelectorNotExists('.profile-added-pagination [rel="next"]');
+        $this->client->click($this->client->getCrawler()->filter('.profile-added-pagination [rel="prev"]')->link());
+        self::assertSelectorCount(5, '.profile-added-row');
+        self::assertSelectorTextContains('.profile-added-pagination', 'Page 2 of 3');
+
+        $this->client->request('GET', '/profile?addedPage=999');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.profile-added-pagination', 'Page 3 of 3');
+        self::assertSelectorTextNotContains('.profile-added', 'Private contribution');
+
+        foreach (['0', '-1', 'invalid'] as $invalidPage) {
+            $this->client->request('GET', '/profile?addedPage='.$invalidPage);
+            self::assertResponseStatusCodeSame(404);
+        }
+    }
+
     private function createUser(string $username): User
     {
         $now = new \DateTimeImmutable();
