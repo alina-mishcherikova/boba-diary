@@ -108,17 +108,10 @@ class Store
     #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'store')]
     private Collection $reports;
 
-    /**
-     * @var Collection<int, DrinkLog>
-     */
-    #[ORM\OneToMany(targetEntity: DrinkLog::class, mappedBy: 'bubbleStore')]
-    private Collection $drinkLogs;
-
     public function __construct()
     {
         $this->storeBubbleTeas = new ArrayCollection();
         $this->reports = new ArrayCollection();
-        $this->drinkLogs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -316,36 +309,6 @@ class Store
             // set the owning side to null (unless already changed)
             if ($report->getStore() === $this) {
                 $report->setStore(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, DrinkLog>
-     */
-    public function getDrinkLogs(): Collection
-    {
-        return $this->drinkLogs;
-    }
-
-    public function addDrinkLog(DrinkLog $drinkLog): static
-    {
-        if (!$this->drinkLogs->contains($drinkLog)) {
-            $this->drinkLogs->add($drinkLog);
-            $drinkLog->setBubbleStore($this);
-        }
-
-        return $this;
-    }
-
-    public function removeDrinkLog(DrinkLog $drinkLog): static
-    {
-        if ($this->drinkLogs->removeElement($drinkLog)) {
-            // set the owning side to null (unless already changed)
-            if ($drinkLog->getBubbleStore() === $this) {
-                $drinkLog->setBubbleStore(null);
             }
         }
 

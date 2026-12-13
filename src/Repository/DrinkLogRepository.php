@@ -3,7 +3,6 @@
 namespace App\Repository;
 
 use App\Entity\DrinkLog;
-use App\Entity\StoreBubbleTea;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -54,7 +53,7 @@ class DrinkLogRepository extends ServiceEntityRepository
     public function getAverageRatings(int $storeId): array
     {
         $ratings = $this->createQueryBuilder('log')
-            ->innerJoin(StoreBubbleTea::class, 'menu', 'ON', 'menu.id = log.store_bubble_tea_id')
+            ->innerJoin('log.menuItem', 'menu')
             ->select('IDENTITY(menu.bubbleTea) AS drinkId', 'AVG(log.rating) AS rating')
             ->andWhere('menu.store_id = :storeId')
             ->setParameter('storeId', $storeId)
@@ -76,12 +75,12 @@ class DrinkLogRepository extends ServiceEntityRepository
     public function getDrinkRatingCounts(int $drinkId, int $userId): array
     {
         $ratings = $this->createQueryBuilder('log')
-            ->innerJoin(StoreBubbleTea::class, 'menu', 'ON', 'menu.id = log.store_bubble_tea_id')
+            ->innerJoin('log.menuItem', 'menu')
             ->select(
                 'IDENTITY(menu.store_id) AS storeId',
                 'log.rating AS rating',
                 'COUNT(log.id) AS total',
-                'SUM(CASE WHEN log.user_id = :userId THEN 1 ELSE 0 END) AS personal',
+                'SUM(CASE WHEN IDENTITY(log.user) = :userId THEN 1 ELSE 0 END) AS personal',
             )
             ->where('menu.bubbleTea = :drinkId')
             ->setParameter('drinkId', $drinkId)
@@ -101,8 +100,8 @@ class DrinkLogRepository extends ServiceEntityRepository
     private function forUser(int $userId): QueryBuilder
     {
         return $this->createQueryBuilder('log')
-            ->leftJoin(StoreBubbleTea::class, 'menu', 'ON', 'menu.id = log.store_bubble_tea_id')
-            ->andWhere('log.user_id = :userId')
+            ->leftJoin('log.menuItem', 'menu')
+            ->andWhere('IDENTITY(log.user) = :userId')
             ->setParameter('userId', $userId);
     }
 }

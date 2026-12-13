@@ -48,9 +48,16 @@ class Currency
     #[ORM\OneToMany(targetEntity: Store::class, mappedBy: 'currency')]
     private Collection $stores;
 
+    /**
+     * @var Collection<int, DrinkLog>
+     */
+    #[ORM\OneToMany(targetEntity: DrinkLog::class, mappedBy: 'currency')]
+    private Collection $drinkLogs;
+
     public function __construct()
     {
         $this->stores = new ArrayCollection();
+        $this->drinkLogs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -130,6 +137,36 @@ class Currency
             // set the owning side to null (unless already changed)
             if ($store->getCurrency() === $this) {
                 $store->setCurrency(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, DrinkLog>
+     */
+    public function getDrinkLogs(): Collection
+    {
+        return $this->drinkLogs;
+    }
+
+    public function addDrinkLog(DrinkLog $drinkLog): static
+    {
+        if (!$this->drinkLogs->contains($drinkLog)) {
+            $this->drinkLogs->add($drinkLog);
+            $drinkLog->setCurrency($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDrinkLog(DrinkLog $drinkLog): static
+    {
+        if ($this->drinkLogs->removeElement($drinkLog)) {
+            // set the owning side to null (unless already changed)
+            if ($drinkLog->getCurrency() === $this) {
+                $drinkLog->setCurrency(null);
             }
         }
 

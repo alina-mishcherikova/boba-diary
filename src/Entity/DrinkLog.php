@@ -17,9 +17,9 @@ class DrinkLog
     #[ORM\Column]
     private ?int $id = null;
 
-
-    #[ORM\Column]
-    private ?int $store_bubble_tea_id = null;
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'store_bubble_tea_id', nullable: false)]
+    private ?StoreBubbleTea $menuItem = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $consumed_at = null;
@@ -40,8 +40,6 @@ class DrinkLog
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     private ?string $paid_price = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?int $paid_currency_id = null;
 
     #[ORM\Column(type: Types::INTEGER, nullable: true, enumType: Temperature::class)]
     private ?Temperature $temperature = null;
@@ -53,35 +51,33 @@ class DrinkLog
     private ?IceLevel $ice_level = null;
 
     #[ORM\ManyToOne(inversedBy: 'drinkLogs')]
-    private ?User $user_id = null;
-
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?Currency $currency = null;
-
-    #[ORM\ManyToOne(inversedBy: 'drinkLogs')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
     #[ORM\ManyToOne(inversedBy: 'drinkLogs')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Store $bubbleStore = null;
+    #[ORM\JoinColumn(name: 'paid_currency_id')]
+    private ?Currency $currency = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-
-    public function getStoreBubbleTeaId(): ?int
+    public function getMenuItem(): ?StoreBubbleTea
     {
-        return $this->store_bubble_tea_id;
+        return $this->menuItem;
     }
 
-    public function setStoreBubbleTeaId(int $store_bubble_tea_id): static
+    public function setMenuItem(?StoreBubbleTea $menuItem): static
     {
-        $this->store_bubble_tea_id = $store_bubble_tea_id;
+        $this->menuItem = $menuItem;
 
         return $this;
+    }
+
+    public function getStore(): ?Store
+    {
+        return $this->menuItem?->getStoreId();
     }
 
     public function getConsumedAt(): ?\DateTimeImmutable
@@ -169,17 +165,6 @@ class DrinkLog
         return $this;
     }
 
-    public function getPaidCurrencyId(): ?int
-    {
-        return $this->paid_currency_id;
-    }
-
-    public function setPaidCurrencyId(?int $paid_currency_id): static
-    {
-        $this->paid_currency_id = $paid_currency_id;
-
-        return $this;
-    }
 
     public function getTemperature(): ?Temperature
     {
@@ -217,30 +202,6 @@ class DrinkLog
         return $this;
     }
 
-    public function getUserId(): ?User
-    {
-        return $this->user_id;
-    }
-
-    public function setUserId(?User $user_id): static
-    {
-        $this->user_id = $user_id;
-
-        return $this;
-    }
-
-    public function getCurrency(): ?Currency
-    {
-        return $this->currency;
-    }
-
-    public function setCurrency(?Currency $currency): static
-    {
-        $this->currency = $currency;
-
-        return $this;
-    }
-
     public function getUser(): ?User
     {
         return $this->user;
@@ -253,14 +214,14 @@ class DrinkLog
         return $this;
     }
 
-    public function getBubbleStore(): ?Store
+    public function getCurrency(): ?Currency
     {
-        return $this->bubbleStore;
+        return $this->currency;
     }
 
-    public function setBubbleStore(?Store $bubbleStore): static
+    public function setCurrency(?Currency $currency): static
     {
-        $this->bubbleStore = $bubbleStore;
+        $this->currency = $currency;
 
         return $this;
     }

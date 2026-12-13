@@ -67,8 +67,8 @@ final class DrinkLogController extends AbstractController
                 $headline = $form->get('headline')->getData();
                 $note = implode("\n\n", array_filter([$headline, $log->getNote()], static fn (?string $text): bool => null !== $text && '' !== $text));
 
-                $log->setUserId($user->getId())
-                    ->setStoreBubbleTeaId($item->getId())
+                $log->setUser($user)
+                    ->setMenuItem($item)
                     ->setConsumedAt($now)
                     ->setCreatedAt($now)
                     ->setNote('' === $note ? null : $note);

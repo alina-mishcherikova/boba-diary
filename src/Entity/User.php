@@ -77,7 +77,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, DrinkLog>
      */
-    #[ORM\OneToMany(targetEntity: DrinkLog::class, mappedBy: 'user_id')]
+    #[ORM\OneToMany(targetEntity: DrinkLog::class, mappedBy: 'user')]
     private Collection $drinkLogs;
 
     public function __construct()
@@ -310,7 +310,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->drinkLogs->contains($drinkLog)) {
             $this->drinkLogs->add($drinkLog);
-            $drinkLog->setUserId($this);
+            $drinkLog->setUser($this);
         }
 
         return $this;
@@ -320,8 +320,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->drinkLogs->removeElement($drinkLog)) {
             // set the owning side to null (unless already changed)
-            if ($drinkLog->getUserId() === $this) {
-                $drinkLog->setUserId(null);
+            if ($drinkLog->getUser() === $this) {
+                $drinkLog->setUser(null);
             }
         }
 

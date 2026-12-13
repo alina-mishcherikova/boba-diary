@@ -273,8 +273,8 @@ final class ProfileControllerTest extends DatabaseWebTestCase
     private function addLog(User $user, StoreBubbleTea $menuItem, \DateTimeImmutable $date, string $rating, string $note): DrinkLog
     {
         $log = new DrinkLog()
-            ->setUserId($user->getId())
-            ->setStoreBubbleTeaId($menuItem->getId())
+            ->setUser($user)
+            ->setMenuItem($menuItem)
             ->setConsumedAt($date)
             ->setCreatedAt($date)
             ->setRating($rating)
