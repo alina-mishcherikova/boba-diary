@@ -48,13 +48,27 @@ final class DrinkLogController extends AbstractController
         PhotoSubmission $submission,
         #[CurrentUser] User $user,
         #[MapQueryParameter] ?int $drink = null,
+        #[MapQueryParameter] ?int $menuItem = null,
     ): Response {
         $items = $menu->findAvailableForDiary($drink);
+        $selectedItem = null !== $drink && 1 === count($items) ? $items[0] : null;
+        if (null !== $menuItem) {
+            $selectedItem = null;
+            foreach ($items as $item) {
+                if ($item->getId() === $menuItem) {
+                    $selectedItem = $item;
+                    break;
+                }
+            }
+            if (null === $selectedItem) {
+                throw $this->createNotFoundException('This drink is not available on the selected menu.');
+            }
+        }
         $log = new DrinkLog();
         $form = $this->createForm(DrinkLogType::class, $log, [
             'stores' => $stores->findBy(['inactivated_at' => null], ['name' => 'ASC']),
             'menu_items' => $items,
-            'selected_item' => null !== $drink && 1 === count($items) ? $items[0] : null,
+            'selected_item' => $selectedItem,
         ]);
         $form->handleRequest($request);
 

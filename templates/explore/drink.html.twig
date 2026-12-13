@@ -43,7 +43,7 @@
                 </dl>
 
                 <div class="drink-actions">
-                    <a class="btn btn-primary" href="{{ path('app_diary_log', {drink: drink.id}) }}">
+                    <a class="btn btn-primary" href="{{ path('app_diary_log', {drink: drink.id, menuItem: selectedMenuItemId}) }}">
                         {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
                         Log this drink
                     </a>

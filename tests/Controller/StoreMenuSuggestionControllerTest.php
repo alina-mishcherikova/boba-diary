@@ -101,6 +101,52 @@ final class StoreMenuSuggestionControllerTest extends DatabaseWebTestCase
         self::assertSame(0, $this->menuItemCount());
     }
 
+    public function testStoreDrinkLinkPreselectsTheCorrectMenuItemForATasting(): void
+    {
+        $this->client->submit($this->menuForm());
+        self::assertResponseRedirects('/explore/stores/'.$this->storeId);
+        $manager = self::getEntityManager();
+        $store = $manager->find(Store::class, $this->storeId);
+        $drink = $manager->find(BubbleTea::class, $this->drinkId);
+        self::assertNotNull($store);
+        self::assertNotNull($drink);
+        $selectedItem = $manager->getRepository(StoreBubbleTea::class)->findOneBy(['store_id' => $store]);
+        self::assertNotNull($selectedItem);
+        $selectedId = $selectedItem->getId();
+        $otherStore = new Store()->setName('Another shop')->setAddress('20 Rue de Paris')
+            ->setCity('Paris')->setCountry('France')->setPostalCode('75001')
+            ->setCreatedBy($store->getCreatedBy())->setCreatedAt(new \DateTimeImmutable())
+            ->setCurrency($store->getCurrency());
+        $otherItem = new StoreBubbleTea()->setStoreId($otherStore)->setBubbleTea($drink)
+            ->setPrice('7.00')->setIsAvailable(true)->setCreatedAt(new \DateTimeImmutable());
+        $manager->persist($otherStore);
+        $manager->persist($otherItem);
+        $manager->flush();
+
+        $this->client->request('GET', '/explore/stores/'.$this->storeId);
+        $this->client->clickLink('Taro milk tea');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a[href="/explore/stores/'.$this->storeId.'"]');
+        $page = $this->client->clickLink('Log this drink');
+        self::assertResponseIsSuccessful();
+        $form = $page->selectButton('Save to my diary')->form();
+        self::assertSame((string) $this->storeId, $form->getValues()['drink_log[store]']);
+        self::assertSame((string) $selectedId, $form->getValues()['drink_log[menuItem]']);
+
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        $form = $this->client->getCrawler()->selectButton('Save to my diary')->form(['drink_log[rating]' => '4.5']);
+        self::assertSame((string) $selectedId, $form->getValues()['drink_log[menuItem]']);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/diary');
+        $log = self::getEntityManager()->getRepository(\App\Entity\DrinkLog::class)->findOneBy([]);
+        self::assertNotNull($log);
+        self::assertSame($selectedId, $log->getMenuItem()?->getId());
+
+        $this->client->request('GET', '/diary/log?drink='.$this->drinkId.'&menuItem=999999');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     private function menuForm(): Form
     {
         $page = $this->client->request('GET', '/explore/stores/'.$this->storeId);

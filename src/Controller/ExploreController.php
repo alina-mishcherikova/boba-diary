@@ -13,6 +13,7 @@ use App\Form\StoreMenuItemType;
 use App\Repository\BubbleTeaRepository;
 use App\Repository\DrinkLogRepository;
 use App\Repository\StoreRepository;
+use App\Repository\StoreBubbleTeaRepository;
 use App\Service\DrinkDetails;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\ReportRepository;
@@ -20,6 +21,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -80,7 +82,14 @@ final class ExploreController extends AbstractController
     }
 
     #[Route('/explore/drinks/{id}', name: 'app_explore_drink', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function drink(Request $request, BubbleTea $drink, DrinkDetails $details, #[CurrentUser] User $user): Response
+    public function drink(
+        Request $request,
+        BubbleTea $drink,
+        DrinkDetails $details,
+        StoreBubbleTeaRepository $menu,
+        #[CurrentUser] User $user,
+        #[MapQueryParameter] ?int $menuItem = null,
+    ): Response
     {
         if ($drink->getInactivatedAt() instanceof \DateTimeImmutable) {
             throw $this->createNotFoundException();
@@ -90,9 +99,20 @@ final class ExploreController extends AbstractController
         $refererHost = parse_url($referer, PHP_URL_HOST);
         $refererPath = parse_url($referer, PHP_URL_PATH);
         $storeBackUrl = null;
+        $selectedMenuItemId = null;
+        if (null !== $menuItem) {
+            $item = $menu->find($menuItem);
+            if (null === $item || $item->getBubbleTea()?->getId() !== $drink->getId()
+                || null === $item->getStoreId() || null !== $item->getStoreId()->getInactivatedAt()) {
+                throw $this->createNotFoundException();
+            }
+            $selectedMenuItemId = $item->getId();
+            $storeBackUrl = $this->generateUrl('app_explore_store', ['id' => $item->getStoreId()->getId()]);
+        }
 
         if (
-            (!is_string($refererHost) || $refererHost === $request->getHost())
+            null === $storeBackUrl
+            && (!is_string($refererHost) || $refererHost === $request->getHost())
             && is_string($refererPath)
             && preg_match('#^/explore/stores/(\d+)/?$#', $refererPath, $matches)
         ) {
@@ -103,6 +123,7 @@ final class ExploreController extends AbstractController
             'drink' => $drink,
             'details' => $details->forDrink($drink, $user->getId()),
             'storeBackUrl' => $storeBackUrl,
+            'selectedMenuItemId' => $selectedMenuItemId,
             'reportForm' => $this->createForm(ReportType::class, new Report())->createView(),
         ]);
     }
