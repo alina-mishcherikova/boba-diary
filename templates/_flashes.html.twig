@@ -1,0 +1,21 @@
+{#
+    Shows flash messages as a popup.
+    Pass `redirect_url` to send the user there after a successful report.
+#}
+{% for type, messages in app.flashes(['report_success', 'success', 'warning']) %}
+    {% for message in messages %}
+        {% set redirects = type == 'report_success' and redirect_url is defined %}
+        <dialog class="flash-popup flash-popup-{{ type == 'warning' ? 'warning' : 'success' }}"
+                role="alertdialog"
+                aria-labelledby="flash-popup-{{ type }}-{{ loop.index }}"
+                data-flash-popup
+                {% if redirects %}data-redirect-url="{{ redirect_url }}"{% endif %}>
+            <span class="flash-popup-icon" aria-hidden="true">{{ type == 'warning' ? '!' : '✓' }}</span>
+            <p class="flash-popup-message" id="flash-popup-{{ type }}-{{ loop.index }}">{{ message }}</p>
+            {% if redirects %}
+                <p class="flash-popup-hint">You will be redirected in a few seconds…</p>
+            {% endif %}
+            <button class="btn btn-primary" type="button" data-flash-popup-close>OK</button>
+        </dialog>
+    {% endfor %}
+{% endfor %}

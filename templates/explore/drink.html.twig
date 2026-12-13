@@ -4,6 +4,7 @@
 
 {% block body %}
     <main class="drink-page">
+        {% include '_flashes.html.twig' with {redirect_url: path('app_explore', {tab: 'drinks'})} %}
         {% if storeBackUrl %}
             <a class="btn btn-ghost" href="{{ storeBackUrl }}">
                 {{ ux_icon('tabler:arrow-left', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
@@ -46,6 +47,36 @@
                         {{ ux_icon('tabler:plus', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
                         Log this drink
                     </a>
+               {% if app.user %}
+                    <button class="btn btn-ghost" type="button" onclick="document.getElementById('report-dialog').showModal()">
+                        {{ ux_icon('tabler:flag', {width: 16, height: 16, 'aria-hidden': 'true'}) }}
+                        Report an issue
+                    </button>
+
+                    <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-dialog-title">
+                        <div class="report-dialog-heading">
+                            <h2 id="report-dialog-title">Report {{ drink.name }}</h2>
+                            <button class="report-dialog-close" type="button" aria-label="Close" onclick="document.getElementById('report-dialog').close()">×</button>
+                        </div>
+                        <p>Tell us what should be reviewed.</p>
+                        {{ form_start(reportForm, {
+                            action: path('app_explore_drink_report', {id: drink.id}),
+                            method: 'POST'
+                        }) }}
+                            <div class="report-reason-field">
+                                {{ form_label(reportForm.reason) }}
+                                {{ form_widget(reportForm.reason) }}
+                                {{ form_errors(reportForm.reason) }}
+                            </div>
+                            <div class="report-dialog-actions">
+                                <button class="btn btn-secondary" type="button" onclick="document.getElementById('report-dialog').close()">Cancel</button>
+                                <button class="btn btn-primary" type="submit">Send report</button>
+                            </div>
+                        {{ form_end(reportForm) }}
+                    </dialog>
+
+                {% endif %}
+
                     <a class="btn btn-secondary" href="{{ path('app_diary', {drink: drink.id}) }}">Open my entries</a>
                 </div>
             </div>

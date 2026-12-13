@@ -6,11 +6,16 @@ use App\Entity\BubbleTea;
 use App\Entity\Store;
 use App\Entity\StoreBubbleTea;
 use App\Entity\User;
+use App\Entity\Report;
+use App\Enum\ReportStatus;
+use App\Form\ReportType;
 use App\Form\StoreMenuItemType;
 use App\Repository\BubbleTeaRepository;
 use App\Repository\DrinkLogRepository;
 use App\Repository\StoreRepository;
 use App\Service\DrinkDetails;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ReportRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -98,6 +103,7 @@ final class ExploreController extends AbstractController
             'drink' => $drink,
             'details' => $details->forDrink($drink, $user->getId()),
             'storeBackUrl' => $storeBackUrl,
+            'reportForm' => $this->createForm(ReportType::class, new Report())->createView(),
         ]);
     }
 
@@ -111,11 +117,64 @@ final class ExploreController extends AbstractController
         return $this->render('explore/store.html.twig', [
             'store' => $store,
             'ratings' => $logs->getAverageRatings($store->getId()),
+            'reportForm' => $this->createForm(ReportType::class, new Report())->createView(),
             'form' => $this->createForm(
                 StoreMenuItemType::class,
                 (new StoreBubbleTea())->setStoreId($store)->setIsAvailable(true),
                 ['include_availability' => false],
             ),
         ]);
+    }
+
+    #[Route('/explore/drinks/{id}/report', name: 'app_explore_drink_report', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function reportDrink(Request $request, BubbleTea $drink, ReportRepository $reports, EntityManagerInterface $em): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to report a drink.');
+        }
+
+        if ($reports->existsForAuthorAndBubbleTea($user, $drink)) {
+            $this->addFlash('warning', 'You have already reported this drink.');
+        } else {
+            $this->submitReport($request, $em, (new Report())->setAuthor($user)->setBubbleTea($drink));
+        }
+
+        return $this->redirectToRoute('app_explore_drink', ['id' => $drink->getId()]);
+    }
+
+    #[Route('/explore/stores/{id}/report', name: 'app_explore_store_report', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function reportStore(Request $request, Store $store, ReportRepository $reports, EntityManagerInterface $em): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException('You must be logged in to report a store.');
+        }
+
+        if ($reports->existsForAuthorAndStore($user, $store)) {
+            $this->addFlash('warning', 'You have already reported this store.');
+        } else {
+            $this->submitReport($request, $em, (new Report())->setAuthor($user)->setStore($store));
+        }
+
+        return $this->redirectToRoute('app_explore_store', ['id' => $store->getId()]);
+    }
+
+    private function submitReport(Request $request, EntityManagerInterface $em, Report $report): void
+    {
+        $report->setCreatedAt(new \DateTimeImmutable())->setStatus(ReportStatus::Pending);
+
+        $form = $this->createForm(ReportType::class, $report);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid() && $report->hasExactlyOneTarget()) {
+            $em->persist($report);
+            $em->flush();
+            $this->addFlash('report_success', 'Thank you. Your report has been sent for review.');
+
+            return;
+        }
+
+        $this->addFlash('warning', 'Your report could not be sent. Please choose a reason.');
     }
 }

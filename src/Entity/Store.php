@@ -58,6 +58,21 @@ class Store
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $inactivated_at = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $hiddenByModeration = false;
+
+    public function isHiddenByModeration(): bool
+    {
+        return $this->hiddenByModeration;
+    }
+
+    public function setHiddenByModeration(bool $hiddenByModeration): static
+    {
+        $this->hiddenByModeration = $hiddenByModeration;
+
+        return $this;
+}
+
 
     #[ORM\Column]
     private ?\DateTimeImmutable $created_at = null;
@@ -76,9 +91,16 @@ class Store
     #[ORM\OneToMany(targetEntity: StoreBubbleTea::class, mappedBy: 'store_id')]
     private Collection $storeBubbleTeas;
 
+    /**
+     * @var Collection<int, Report>
+     */
+    #[ORM\OneToMany(targetEntity: Report::class, mappedBy: 'store')]
+    private Collection $reports;
+
     public function __construct()
     {
         $this->storeBubbleTeas = new ArrayCollection();
+        $this->reports = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -246,6 +268,36 @@ class Store
             // set the owning side to null (unless already changed)
             if ($storeBubbleTea->getStoreId() === $this) {
                 $storeBubbleTea->setStoreId(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Report>
+     */
+    public function getReports(): Collection
+    {
+        return $this->reports;
+    }
+
+    public function addReport(Report $report): static
+    {
+        if (!$this->reports->contains($report)) {
+            $this->reports->add($report);
+            $report->setStore($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReport(Report $report): static
+    {
+        if ($this->reports->removeElement($report)) {
+            // set the owning side to null (unless already changed)
+            if ($report->getStore() === $this) {
+                $report->setStore(null);
             }
         }
 
