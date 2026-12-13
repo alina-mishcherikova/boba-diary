@@ -52,3 +52,13 @@ For automatic rebuilding while editing, run `npm run watch` in a separate termin
 ## Configuration
 
 The committed `.env` file contains development defaults for Docker and MySQL. Keep machine-specific overrides in `.env.local`; do not commit that file. Change the sample credentials before using this setup outside local development.
+
+Generate a local `APP_SECRET` and add it to `.env.local`:
+
+```bash
+php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
+```
+
+```dotenv
+APP_SECRET=paste-the-generated-value-here
+```
