@@ -12,7 +12,7 @@ final class SecurityControllerTest extends WebTestCase
         $client->request('GET', '/login');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('form.login-form.form h1', 'Please sign in');
+        self::assertSelectorTextContains('h1#login-title', 'Welcome back');
         self::assertSelectorExists('form.login-form input[name="email"][type="email"]');
         self::assertSelectorExists('form.login-form input[name="password"][type="password"]');
         self::assertSelectorExists('form.login-form input[name="_csrf_token"]');

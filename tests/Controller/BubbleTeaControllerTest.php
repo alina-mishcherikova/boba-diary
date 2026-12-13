@@ -4,11 +4,9 @@ namespace App\Tests\Controller;
 
 use App\Entity\BubbleTea;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class BubbleTeaControllerTest extends WebTestCase
+final class BubbleTeaControllerTest extends DatabaseWebTestCase
 {
     public function testCreateBubbleTea(): void
     {
@@ -19,7 +17,7 @@ final class BubbleTeaControllerTest extends WebTestCase
 
         try {
             $client = static::createClient();
-            $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+            $entityManager = static::getEntityManager();
             $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
             (new SchemaTool($entityManager))->createSchema($metadata);
 
@@ -42,7 +40,7 @@ final class BubbleTeaControllerTest extends WebTestCase
             $client->request('GET', '/explore');
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('.explore-heading a.btn-primary[href="/bubble/tea"]');
-            self::assertSelectorNotExists('.explore-heading a[href="/store"]');
+            self::assertSelectorExists('.explore-heading a[href="/store"]');
 
             $crawler = $client->request('GET', '/bubble/tea');
             self::assertResponseIsSuccessful();
@@ -60,8 +58,8 @@ final class BubbleTeaControllerTest extends WebTestCase
             ]);
             $client->submit($form);
 
-            self::assertResponseRedirects('/profile');
-            $saved = static::getContainer()->get(EntityManagerInterface::class)
+            self::assertResponseRedirects('/explore/drinks');
+            $saved = static::getEntityManager()
                 ->getRepository(BubbleTea::class)->findOneBy(['name' => 'Jasmine milk tea']);
             self::assertNotNull($saved);
             self::assertSame('With tapioca pearls', $saved->getDescription());
@@ -74,7 +72,7 @@ final class BubbleTeaControllerTest extends WebTestCase
 
             $client->followRedirect();
             self::assertResponseIsSuccessful();
-            self::assertSelectorTextContains('main', 'Jasmine milk tea');
+            self::assertSelectorTextContains('.explore-card', 'Jasmine milk tea');
         } finally {
             static::ensureKernelShutdown();
             if (null === $previousEnv) {

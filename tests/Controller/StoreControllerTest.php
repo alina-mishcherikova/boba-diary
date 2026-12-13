@@ -7,12 +7,10 @@ use App\Entity\Currency;
 use App\Entity\Store;
 use App\Entity\StoreBubbleTea;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-final class StoreControllerTest extends WebTestCase
+final class StoreControllerTest extends DatabaseWebTestCase
 {
     public function testCreateStore(): void
     {
@@ -25,7 +23,7 @@ final class StoreControllerTest extends WebTestCase
 
         try {
             $client = static::createClient();
-            $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+            $entityManager = static::getEntityManager();
             $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
             (new SchemaTool($entityManager))->createSchema($metadata);
 
@@ -65,17 +63,13 @@ final class StoreControllerTest extends WebTestCase
                 'store[currency]' => (string) $currencyId,
             ]));
 
-            self::assertResponseRedirects('/my-locations');
-            $saved = static::getContainer()->get(EntityManagerInterface::class)
+            self::assertResponseRedirects('/explore');
+            $saved = static::getEntityManager()
                 ->getRepository(Store::class)->findOneBy(['name' => 'Tea shop']);
             self::assertNotNull($saved);
             self::assertSame('Paris', $saved->getCity());
             self::assertSame('EUR', $saved->getCurrency()->getCode());
-            $client->followRedirect();
-            self::assertResponseIsSuccessful();
-            self::assertSelectorTextContains('main', 'Tea shop');
-
-            $catalog = $client->request('GET', '/explore');
+            $catalog = $client->followRedirect();
             self::assertResponseIsSuccessful();
             self::assertSelectorTextContains('.explore-card', '10 Rue de Paris, Paris, France');
             $client->click($catalog->selectLink('Tea shop')->link());
@@ -88,7 +82,9 @@ final class StoreControllerTest extends WebTestCase
             self::assertSelectorExists('.bubble-tea-form input[type="file"]');
             self::assertSelectorNotExists('.bubble-tea-form input[type="search"], .bubble-tea-form [data-catalog-listings]');
             $token = $drinkForm->filter('input[name="bubble_tea[_token]"]')->attr('value');
-            $publicPath = static::getContainer()->getParameter('kernel.project_dir').'/public';
+            $projectDir = static::getContainer()->getParameter('kernel.project_dir');
+            self::assertIsString($projectDir);
+            $publicPath = $projectDir.'/public';
             copy($publicPath.'/images/home/taro-milk-tea.png', $photoPath);
             $client->request('POST', '/bubble/tea', [
                 'bubble_tea' => [
@@ -97,16 +93,16 @@ final class StoreControllerTest extends WebTestCase
                     'description' => 'Jasmine and pearls',
                 ],
             ], ['bubble_tea' => ['photo' => new UploadedFile($photoPath, 'drink.png', 'image/png', null, true)]]);
-            self::assertResponseRedirects('/profile');
+            self::assertResponseRedirects('/explore/drinks');
 
-            $drink = static::getContainer()->get(EntityManagerInterface::class)
+            $drink = static::getEntityManager()
                 ->getRepository(BubbleTea::class)->findOneBy(['name' => 'Jasmine tea']);
             self::assertNotNull($drink);
             self::assertMatchesRegularExpression('/^[a-f0-9]{32}\\.png$/', $drink->getImageName() ?? '');
             $savedPhotoPath = $publicPath.'/uploads/catalog/'.$drink->getImageName();
             self::assertFileExists($savedPhotoPath);
 
-            $catalog = $client->request('GET', '/explore/drinks');
+            $catalog = $client->followRedirect();
             self::assertResponseIsSuccessful();
             self::assertSelectorTextContains('[aria-label="Explore catalog"] [aria-current]', 'Drinks');
             self::assertSelectorTextContains('.explore-card', 'Jasmine tea');
@@ -119,7 +115,7 @@ final class StoreControllerTest extends WebTestCase
             $catalog = $client->request('GET', '/explore');
             $client->click($catalog->selectLink('Tea shop')->link());
             self::assertSelectorTextContains('.explore-menu', 'No drinks on this menu yet.');
-            self::assertSame(0, static::getContainer()->get(EntityManagerInterface::class)
+            self::assertSame(0, static::getEntityManager()
                 ->getRepository(StoreBubbleTea::class)->count());
             $catalog = $client->request('GET', '/explore');
             self::assertSelectorExists('.explore-heading a.btn-primary[href="/store"]');

@@ -3,11 +3,9 @@
 namespace App\Tests\Controller;
 
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class HomeControllerTest extends WebTestCase
+final class HomeControllerTest extends DatabaseWebTestCase
 {
     public function testIndex(): void
     {
@@ -17,11 +15,10 @@ final class HomeControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Every bubble tea you’ve ever loved, in one place.');
         self::assertSelectorExists('header a[href="/login"]');
-        self::assertSelectorExists('header.home-header a[href="#signup"]');
-        self::assertSelectorNotExists('header.profile-topbar');
-        self::assertSelectorExists('main a[href="#inside-the-app"]');
-        self::assertSelectorCount(4, '#inside-the-app article');
-        self::assertSelectorExists('#signup form[method="post"][action="/#signup"]');
+        self::assertSelectorExists('header.profile-topbar a[href="/register"]');
+        self::assertSelectorExists('header nav a[href="#how-it-works"]');
+        self::assertSelectorCount(3, '#how-it-works .home-step');
+        self::assertSelectorExists('#signup a[href="/register"]');
     }
 
     public function testRegistrationFromHome(): void
@@ -34,10 +31,13 @@ final class HomeControllerTest extends WebTestCase
 
         try {
             $client = static::createClient();
-            $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+            $entityManager = static::getEntityManager();
             (new SchemaTool($entityManager))->createSchema([$entityManager->getClassMetadata(User::class)]);
 
-            $crawler = $client->request('GET', '/');
+            $client->request('GET', '/');
+            $crawler = $client->clickLink('Create your free account');
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('h1', 'Create your diary');
             $fields = [
                 'registration_form[name]' => 'Mira Halloway',
                 'registration_form[username]' => 'mirah',
@@ -47,7 +47,7 @@ final class HomeControllerTest extends WebTestCase
             $crawler = $client->submit($crawler->selectButton('Create account')->form($fields));
 
             self::assertResponseStatusCodeSame(422);
-            self::assertSelectorTextContains('#signup form', 'You should agree to our terms.');
+            self::assertSelectorTextContains('form.registration-form', 'You should agree to our terms.');
 
             $client->submit($crawler->selectButton('Create account')->form($fields + ['registration_form[agreeTerms]' => true]));
             self::assertResponseRedirects('/profile');
@@ -55,7 +55,7 @@ final class HomeControllerTest extends WebTestCase
             $client->request('GET', '/');
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('#signup a[href="/profile"]');
-            self::assertSelectorNotExists('#signup form');
+            self::assertSelectorNotExists('#signup a[href="/register"]');
         } finally {
             if (null === $previousEnv) {
                 unset($_ENV['DATABASE_URL']);

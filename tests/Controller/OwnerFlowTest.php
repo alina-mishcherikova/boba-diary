@@ -9,11 +9,9 @@ use App\Entity\StoreBubbleTea;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class OwnerFlowTest extends WebTestCase
+final class OwnerFlowTest extends DatabaseWebTestCase
 {
     private string $databasePath;
     private ?string $previousEnv;
@@ -28,7 +26,7 @@ final class OwnerFlowTest extends WebTestCase
         $this->databasePath = tempnam(sys_get_temp_dir(), 'owner-flow-');
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = static::getEntityManager();
         (new SchemaTool($this->entityManager))->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
@@ -45,18 +43,11 @@ final class OwnerFlowTest extends WebTestCase
         unlink($this->databasePath);
     }
 
-    public static function registrationRoles(): iterable
-    {
-        yield 'regular user' => [false];
-        yield 'location owner' => [true];
-    }
-
-    #[DataProvider('registrationRoles')]
     public function testRegistrationAndNavigation(): void
     {
         $crawler = $this->client->request('GET', '/register');
         self::assertResponseIsSuccessful();
-        $form = $crawler->selectButton('Register')->form([
+        $form = $crawler->selectButton('Create account')->form([
             'registration_form[email]' => 'new@example.com',
             'registration_form[username]' => 'newuser',
             'registration_form[name]' => 'New User',
@@ -65,9 +56,10 @@ final class OwnerFlowTest extends WebTestCase
         ]);
         $this->client->submit($form);
         self::assertResponseRedirects('/profile');
-        $user = static::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'new@example.com']);
+        $user = static::getEntityManager()->getRepository(User::class)->findOneBy(['email' => 'new@example.com']);
         self::assertNotNull($user);
         self::assertContains('ROLE_USER', $user->getRoles());
+        self::assertNotContains('ROLE_OWNER', $user->getRoles());
         self::assertNotContains('ROLE_ADMIN', $user->getRoles());
 
         $this->client->followRedirect();
@@ -79,7 +71,7 @@ final class OwnerFlowTest extends WebTestCase
     public function testRejectedRegistrationDoesNotLogIn(): void
     {
         $crawler = $this->client->request('GET', '/register');
-        $this->client->submit($crawler->selectButton('Register')->form([
+        $this->client->submit($crawler->selectButton('Create account')->form([
             'registration_form[email]' => 'rejected@example.com',
             'registration_form[username]' => 'rejected',
             'registration_form[name]' => 'Rejected User',
@@ -87,7 +79,7 @@ final class OwnerFlowTest extends WebTestCase
             'registration_form[agreeTerms]' => false,
         ]));
         self::assertSelectorTextContains('form', 'You should agree to our terms.');
-        self::assertNull(static::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)
+        self::assertNull(static::getEntityManager()->getRepository(User::class)
             ->findOneBy(['email' => 'rejected@example.com']));
         $this->client->request('GET', '/profile');
         self::assertResponseRedirects('/login');
@@ -129,7 +121,7 @@ final class OwnerFlowTest extends WebTestCase
             'store_menu_item[price]' => '-1.00',
         ]));
         self::assertSelectorTextContains('form', 'This value should be either positive or zero.');
-        self::assertSame(0, static::getContainer()->get(EntityManagerInterface::class)->getRepository(StoreBubbleTea::class)->count([]));
+        self::assertSame(0, static::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]));
 
         $this->client->submit($crawler->selectButton('Add to menu')->form([
             'store_menu_item[bubbleTea]' => (string) $drinkId,
@@ -148,7 +140,7 @@ final class OwnerFlowTest extends WebTestCase
             'store_menu_item[price]' => '7.00',
         ]));
         self::assertSelectorTextContains('form', 'This drink is already on this menu.');
-        $manager = static::getContainer()->get(EntityManagerInterface::class);
+        $manager = static::getEntityManager();
         $item = $manager->getRepository(StoreBubbleTea::class)->findOneBy([]);
         self::assertSame(1, $manager->getRepository(StoreBubbleTea::class)->count([]));
         self::assertSame($ownId, $item->getStoreId()->getId());
@@ -187,13 +179,13 @@ final class OwnerFlowTest extends WebTestCase
 
         $this->client->request('GET', '/api/stores', server: $headers);
         self::assertResponseStatusCodeSame(200);
-        $collection = json_decode($this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        $collection = self::decodeJsonResponse($this->client->getResponse());
         self::assertCount(1, $collection['member']);
         self::assertSame($storeUrl, $collection['member'][0]['@id']);
 
         $this->client->request('GET', $storeUrl, server: $headers);
         self::assertResponseStatusCodeSame(200);
-        $details = json_decode($this->client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        $details = self::decodeJsonResponse($this->client->getResponse());
 
         foreach ([$collection['member'][0], $details] as $data) {
             self::assertSame('Tea shop', $data['name']);
@@ -222,7 +214,7 @@ final class OwnerFlowTest extends WebTestCase
         self::assertSelectorTextContains('main', 'Choose a currency for this location before adding drinks.');
         self::assertSelectorNotExists('button[type="submit"]');
         $this->client->request('POST', '/my-locations/'.$storeId.'/menu');
-        self::assertSame(0, static::getContainer()->get(EntityManagerInterface::class)->getRepository(StoreBubbleTea::class)->count([]));
+        self::assertSame(0, static::getEntityManager()->getRepository(StoreBubbleTea::class)->count([]));
 
         $this->client->request('GET', '/my-locations/'.$otherId.'/edit');
         self::assertResponseStatusCodeSame(403);
@@ -240,7 +232,7 @@ final class OwnerFlowTest extends WebTestCase
         self::assertSelectorTextContains('main', 'Currency: EUR');
         self::assertSelectorExists('button[type="submit"]');
         self::assertSelectorNotExists('[name="store_menu_item[currency]"]');
-        $saved = static::getContainer()->get(EntityManagerInterface::class)->find(Store::class, $storeId);
+        $saved = static::getEntityManager()->find(Store::class, $storeId);
         self::assertSame('EUR', $saved->getCurrency()->getCode());
     }
 
@@ -252,6 +244,7 @@ final class OwnerFlowTest extends WebTestCase
         self::assertResponseRedirects('/login');
     }
 
+    /** @param list<string> $roles */
     private function user(string $email, array $roles): User
     {
         $user = (new User())->setEmail($email)->setUsername($email)->setName($email)

@@ -11,9 +11,8 @@ use App\Enum\ReportStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class ReportControllerTest extends WebTestCase
+final class ReportControllerTest extends DatabaseWebTestCase
 {
     private string $databasePath;
     private ?string $previousEnv;
@@ -29,7 +28,7 @@ final class ReportControllerTest extends WebTestCase
         $this->databasePath = tempnam(sys_get_temp_dir(), 'report-test-');
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = static::getEntityManager();
         (new SchemaTool($this->entityManager))->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
 
         $now = new \DateTimeImmutable();

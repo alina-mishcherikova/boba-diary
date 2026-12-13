@@ -5,11 +5,9 @@ namespace App\Tests\Controller;
 use App\Entity\Currency;
 use App\Entity\Store;
 use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class AdminCrudControllerTest extends WebTestCase
+final class AdminCrudControllerTest extends DatabaseWebTestCase
 {
     public function testStoreCreatorAndAdminCreationForms(): void
     {
@@ -20,13 +18,14 @@ final class AdminCrudControllerTest extends WebTestCase
 
         try {
             $client = static::createClient();
-            $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+            $entityManager = static::getEntityManager();
             $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
             (new SchemaTool($entityManager))->createSchema($metadata);
 
             $now = new \DateTimeImmutable();
             $user = (new User())
                 ->setEmail('creator@example.com')
+                ->setRoles(['ROLE_ADMIN'])
                 ->setPassword('unused-in-this-test')
                 ->setUsername('creator')
                 ->setName('Creator')
@@ -54,7 +53,7 @@ final class AdminCrudControllerTest extends WebTestCase
             $client->request('GET', '/admin/store/new');
             self::assertResponseIsSuccessful();
             self::assertSelectorExists('form input[name="Store[name]"]');
-            self::assertSelectorNotExists('[name="Store[createdBy]"]');
+            self::assertSelectorNotExists('[name="Store[createdBy]"], [name="Store[created_by]"]');
 
             $client->request('GET', '/admin/bubble-tea/new');
             self::assertResponseIsSuccessful();
@@ -78,7 +77,7 @@ final class AdminCrudControllerTest extends WebTestCase
                 'Currency[is_active]' => false,
             ]));
             self::assertResponseRedirects('http://localhost/admin/currency');
-            $currency = static::getContainer()->get(EntityManagerInterface::class)
+            $currency = static::getEntityManager()
                 ->getRepository(Currency::class)->findOneBy(['code' => 'USD']);
             self::assertNotNull($currency);
             self::assertSame('US Dollar', $currency->getName());

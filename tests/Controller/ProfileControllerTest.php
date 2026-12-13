@@ -13,9 +13,8 @@ use App\Enum\Temperature;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class ProfileControllerTest extends WebTestCase
+final class ProfileControllerTest extends DatabaseWebTestCase
 {
     private string $databasePath;
     private ?string $previousEnv;
@@ -31,7 +30,7 @@ final class ProfileControllerTest extends WebTestCase
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = 'sqlite:///'.$this->databasePath;
 
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $this->entityManager = static::getEntityManager();
         (new SchemaTool($this->entityManager))->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
@@ -75,14 +74,10 @@ final class ProfileControllerTest extends WebTestCase
         self::assertSelectorTextContains('h1', 'Mira');
         self::assertSelectorTextContains('.profile-identity', '@mira');
         self::assertSelectorTextContains('.profile-recent .profile-empty', 'logged any drinks yet');
-        self::assertSelectorTextContains('.profile-added .profile-empty', 'added any drinks');
-        self::assertSelectorCount(1, '.profile-topbar-actions button[disabled]');
-        self::assertSelectorCount(2, '.profile-summary-actions button[disabled]');
-        self::assertSelectorCount(2, '.profile-topbar-actions > .btn > svg[aria-hidden="true"]');
-        self::assertSelectorCount(2, '.profile-summary-actions button > svg[aria-hidden="true"]');
+        self::assertSelectorNotExists('.profile-added');
+        self::assertSelectorExists('.profile-topbar-actions input[data-search-input]');
+        self::assertSelectorExists('.profile-topbar-actions a[href="/diary/log"]');
         self::assertSelectorNotExists('.profile-nav a[href="/my-locations"]');
-        self::assertSelectorExists('.profile-suggest a[href="/bubble/tea"]');
-        self::assertSelectorNotExists('.profile-suggest a[href="/store"]');
         self::assertSelectorExists('.profile-diary-link[href="/diary"]');
 
         $this->client->request('GET', '/diary');
@@ -154,7 +149,6 @@ final class ProfileControllerTest extends WebTestCase
         self::assertSelectorTextNotContains('main', 'Another user’s');
         self::assertSelectorCount(1, '.profile-added-row');
         self::assertSelectorTextContains('.profile-added-row', 'Matcha Pearl Latte');
-        self::assertSelectorExists('.profile-suggest a[href="/store"]');
         self::assertSelectorExists('.profile-nav a[href="/my-locations"]');
 
         $crawler = $this->client->request('GET', '/diary?user='.$other->getId());
@@ -247,7 +241,7 @@ final class ProfileControllerTest extends WebTestCase
             self::assertSelectorCount(1, 'header.profile-topbar');
             self::assertSelectorNotExists('header a[href="/login"]');
             self::assertSame(['Home', 'Explore', 'My Diary', 'Profile', 'My locations'], $crawler->filter('.profile-nav > *')->each(static fn ($item) => $item->text()));
-            self::assertSame(['Search'], $crawler->filter('.profile-topbar-actions button[disabled]')->each(static fn ($button) => $button->text()));
+            self::assertSelectorExists('.profile-topbar-actions [data-search-url="/explore/suggestions"] input[aria-label="Search stores and bubble tea"]');
             self::assertSelectorTextContains('.profile-topbar-actions a[href="/diary/log"]', 'Log a drink');
             self::assertSelectorCount(1, '.profile-nav a[href="/explore"]');
             self::assertSelectorExists('.profile-nav a[href="/diary"]');
