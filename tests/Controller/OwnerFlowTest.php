@@ -171,6 +171,7 @@ final class OwnerFlowTest extends DatabaseWebTestCase
         $this->entityManager->flush();
 
         $storeUrl = '/api/stores/'.$store->getId();
+        $drinkUrl = '/api/bubble_teas/'.$drink->getId();
         $currencyUrl = '/api/currencies/'.$currency->getId();
         $menuItemUrl = '/api/store_bubble_teas/'.$item->getId();
         $this->entityManager->clear();
@@ -191,6 +192,22 @@ final class OwnerFlowTest extends DatabaseWebTestCase
             self::assertSame('Tea shop', $data['name']);
             self::assertSame($currencyUrl, $data['currency']);
             self::assertSame([$menuItemUrl], $data['storeBubbleTeas']);
+            self::assertArrayNotHasKey('createdBy', $data);
+            self::assertArrayNotHasKey('created_by', $data);
+        }
+
+        $this->client->request('GET', '/api/bubble_teas', server: $headers);
+        self::assertResponseStatusCodeSame(200);
+        $drinks = self::decodeJsonResponse($this->client->getResponse());
+        self::assertCount(1, $drinks['member']);
+        self::assertSame($drinkUrl, $drinks['member'][0]['@id']);
+
+        $this->client->request('GET', $drinkUrl, server: $headers);
+        self::assertResponseStatusCodeSame(200);
+        $drinkDetails = self::decodeJsonResponse($this->client->getResponse());
+
+        foreach ([$drinks['member'][0], $drinkDetails] as $data) {
+            self::assertSame('Matcha', $data['name']);
             self::assertArrayNotHasKey('createdBy', $data);
             self::assertArrayNotHasKey('created_by', $data);
         }

@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use App\Repository\BubbleTeaRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -50,6 +51,7 @@ class BubbleTea
 
     #[ORM\ManyToOne(inversedBy: 'bubbleTeas')]
     #[ORM\JoinColumn(nullable: false)]
+    #[ApiProperty(readable: false)]
     private ?User $created_by = null;
 
     /**
@@ -147,6 +149,7 @@ class BubbleTea
         return $this;
     }
 
+    #[ApiProperty(readable: false)]
     public function getCreatedBy(): ?User
     {
         return $this->created_by;
