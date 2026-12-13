@@ -1,6 +1,15 @@
 ---
 # Development environment override
 services:
+  assets:
+    image: node:24-alpine
+    working_dir: /app
+    command: ["sh", "-ec", "npm ci && npm run dev"]
+    volumes:
+      - ./:/app
+      - encore_node_modules:/app/node_modules
+      - encore_build:/app/public/build
+
   phpmyadmin:
     image: phpmyadmin:5-apache
     restart: unless-stopped
@@ -18,8 +27,12 @@ services:
     build:
       context: .
       target: frankenphp_dev
+    depends_on:
+      assets:
+        condition: service_completed_successfully
     volumes:
       - ./:/app
+      - encore_build:/app/public/build:ro
       - ./frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
       - ./frankenphp/conf.d/20-app.dev.ini:/usr/local/etc/php/app.conf.d/20-app.dev.ini:ro
       # Keep var/ off the bind-mount for faster I/O on Mac/Windows; comment to inspect from the host.
@@ -56,3 +69,7 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 ###< symfony/mailer ###
+
+volumes:
+  encore_node_modules:
+  encore_build:

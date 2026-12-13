@@ -5,29 +5,21 @@ A Symfony web application for browsing bubble tea stores and drinks, and keeping
 ## Requirements
 
 - Docker with Docker Compose v2
-- Node.js and npm (to build the frontend assets)
 
-The PHP application and MySQL database run in Docker. The development stack also includes phpMyAdmin.
+The development stack includes PHP, MySQL, phpMyAdmin, and a Node.js service that builds the frontend assets.
 
 ## Run locally
 
 1. Clone the repository and open its directory.
-2. Install and build the Encore assets:
-
-   ```bash
-   npm ci
-   npm run build
-   ```
-
-3. Build and start the development stack:
+2. Build and start the development stack:
 
    ```bash
    docker compose up --build --wait
    ```
 
-   On first startup, Docker installs the PHP dependencies, waits for MySQL, and runs the Doctrine migrations.
+   The assets service builds Encore before PHP starts. On first startup, the PHP container installs its dependencies, waits for MySQL, and runs the Doctrine migrations.
 
-4. Open the application at [https://localhost](https://localhost). Your browser may ask you to accept the local development TLS certificate.
+3. Open the application at [https://localhost](https://localhost). Your browser may ask you to accept the local development TLS certificate.
 
    phpMyAdmin is available at [http://localhost:8080](http://localhost:8080). Use `database` as the server, `app` as the username, and `toto` as the password.
 
@@ -41,13 +33,17 @@ To stop it and delete the local database volume as well, run `docker compose dow
 
 ## Frontend development
 
-After changing files in `assets/`, rebuild the frontend with:
+After changing files in `assets/`, rebuild the frontend in Docker:
 
 ```bash
-npm run build
+docker compose run --rm assets
 ```
 
-For automatic rebuilding while editing, run `npm run watch` in a separate terminal.
+For automatic rebuilding while editing, run this in a separate terminal after starting the stack:
+
+```bash
+docker compose run --rm assets npm run watch
+```
 
 ## Configuration
 

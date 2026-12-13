@@ -70,6 +70,19 @@ COPY --link frankenphp/conf.d/20-app.dev.ini $PHP_INI_DIR/app.conf.d/
 
 CMD [ "frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--watch" ]
 
+# Build Encore assets for the production image
+FROM node:24-alpine AS encore_build
+
+WORKDIR /app
+
+COPY --link package.json package-lock.json ./
+RUN npm ci
+
+COPY --link webpack.config.js ./
+COPY --link assets/ ./assets/
+COPY --link public/fonts/ ./public/fonts/
+RUN npm run build
+
 # Builder for the prod FrankenPHP image
 FROM frankenphp_base AS frankenphp_prod_builder
 
@@ -85,6 +98,7 @@ RUN composer install --no-cache --prefer-dist --no-dev --no-autoloader --no-scri
 
 # copy sources
 COPY --link --exclude=frankenphp/ . ./
+COPY --link --from=encore_build /app/public/build/ ./public/build/
 
 RUN <<-EOF
 	mkdir -p var/cache var/log var/share
