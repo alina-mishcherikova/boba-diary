@@ -22,26 +22,8 @@ class RegistrationFormType extends AbstractType
     {
         $builder
             ->add('email')
-            ->add('username', TextType::class, [
-                'constraints' => [
-                    new NotBlank(
-                        message: 'Please enter a username',
-                    ),
-                    new Length(
-                        max: 255,
-                    ),
-                ],
-            ])
-             ->add('name', TextType::class, [
-                'constraints' => [
-                    new NotBlank(
-                        message: 'Please enter a name',
-                    ),
-                    new Length(
-                        max: 255,
-                    ),
-                ],
-            ])
+            ->add('username', TextType::class)
+            ->add('name', TextType::class)
             ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,
                 'constraints' => [
